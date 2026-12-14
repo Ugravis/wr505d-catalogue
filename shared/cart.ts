@@ -22,3 +22,46 @@ export function getCartPayloadSize(items: CartItem[]): number {
 export function fitsInCookie(items: CartItem[]): boolean {
   return getCartPayloadSize(items) <= CART_COOKIE_PAYLOAD_LIMIT
 }
+
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+export function isCartItem(value: unknown): value is CartItem {
+  if (typeof value !== 'object' || value === null) return false
+  const { productId, quantity } = value as Record<string, unknown>
+  return isPositiveInteger(productId) && isPositiveInteger(quantity)
+}
+
+/** Keeps only well-formed cart items; anything else yields an empty cart. */
+export function sanitizeCartItems(value: unknown): CartItem[] {
+  return Array.isArray(value) ? value.filter(isCartItem) : []
+}
+
+function safeDecodeURIComponent(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Decodes the cart cookie defensively: cookies are scoped by host, not port,
+ * so another app on localhost may have set a `cart` cookie with another shape.
+ */
+export function decodeCartCookie(raw: string): CartItem[] {
+  const decoded = safeDecodeURIComponent(raw)
+  if (decoded === null) return []
+
+  try {
+    return sanitizeCartItems(JSON.parse(decoded))
+  } catch {
+    return []
+  }
+}
+
+/** Decodes the promo code cookie as a plain string (never a parsed number/object). */
+export function decodePromoCookie(raw: string): string {
+  return safeDecodeURIComponent(raw) ?? ''
+}

@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
-import { CART_COOKIE_MAX_AGE, CART_COOKIE_NAME, CART_PROMO_COOKIE_NAME, fitsInCookie, type CartActionResult, type CartItem } from '#shared/cart'
+import { CART_COOKIE_MAX_AGE, CART_COOKIE_NAME, CART_PROMO_COOKIE_NAME, decodeCartCookie, decodePromoCookie, fitsInCookie, type CartActionResult, type CartItem } from '#shared/cart'
 
 export const useCartStore = defineStore('cart', () => {
   const items = useCookie<CartItem[]>(CART_COOKIE_NAME, {
     default: () => [],
+    decode: decodeCartCookie,
     maxAge: CART_COOKIE_MAX_AGE,
     sameSite: 'lax',
     path: '/'
@@ -11,6 +12,7 @@ export const useCartStore = defineStore('cart', () => {
 
   const promoCode = useCookie<string>(CART_PROMO_COOKIE_NAME, {
     default: () => '',
+    decode: decodePromoCookie,
     maxAge: CART_COOKIE_MAX_AGE,
     sameSite: 'lax',
     path: '/'
