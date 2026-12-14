@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
+## [0.1.1] - 2026-12-14
+
+### Corrections
+
+- Le site ne plante plus au démarrage quand un cookie `cart` ou `cart-promo` invalide est présent (par exemple laissé par un autre projet sur `localhost`) : le contenu est validé et ignoré s'il est mal formé (#27).
+
 ## [0.1.0] - 2026-10-12
 
 ### Ajouts
