@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCw, ShieldCheck, Star, Truck } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import CompareToggle from '@/components/CompareToggle.vue'
 import ProductGallery from '@/components/ProductGallery.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
 import ProductStock from '@/components/ProductStock.vue'
@@ -123,6 +124,8 @@ useSeoMeta({
               {{ isOutOfStock ? 'Rupture de stock' : 'Ajouter au panier' }}
             </Button>
           </div>
+
+          <CompareToggle :product-id="product.id" :product-title="product.title" class="w-fit" />
 
           <p v-if="addToCartError" class="text-sm text-destructive">{{ addToCartError }}</p>
           <p v-else-if="addedToCart" class="text-sm text-muted-foreground">Ajouté au panier.</p>
