@@ -1,6 +1,6 @@
 {
   "name": "catalogue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Catalogue e-commerce BUT3 (Nuxt 3/Vue 3) consommant l'API DummyJSON.",
   "repository": {
     "type": "git",
