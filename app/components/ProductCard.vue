@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Star } from '@lucide/vue'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import CompareToggle from '@/components/CompareToggle.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
 import { formatPrice } from '@/utils/formatPrice'
 import type { DummyJsonProduct } from '#types/dummyjson'
@@ -34,8 +35,10 @@ const route = useRoute()
         <span>{{ product.rating.toFixed(1) }}</span>
       </div>
     </CardContent>
-    <CardFooter class="pb-4">
+    <CardFooter class="flex items-center justify-between gap-2 pb-4">
       <span class="text-lg font-semibold">{{ formatPrice(product.price) }}</span>
+      <!-- Above the card-wide link overlay so the toggle stays clickable. -->
+      <CompareToggle :product-id="product.id" :product-title="product.title" class="relative z-10" />
     </CardFooter>
   </Card>
 </template>
