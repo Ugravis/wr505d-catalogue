@@ -2,6 +2,13 @@
 
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
+## [0.2.0] - 2026-12-16
+
+### Ajouts
+
+- Comparateur de produits : bouton « Comparer » (3 produits maximum), barre de comparaison persistante, page `/comparer` avec tableau accessible, meilleures valeurs signalées, option « Afficher uniquement les différences » et lien partageable (#31).
+- Produits vus récemment : historique de 10 produits maximum persisté par cookie, affiché sur `/produits` et en bas des fiches, avec bouton « Effacer l'historique », alimenté par un endpoint BFF `/api/products/summaries` (#33).
+
 ## [0.1.1] - 2026-12-14
 
 ### Corrections
