@@ -7,6 +7,7 @@ import CompareToggle from '@/components/CompareToggle.vue'
 import ProductGallery from '@/components/ProductGallery.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
 import ProductStock from '@/components/ProductStock.vue'
+import RecentlyViewed from '@/components/RecentlyViewed.vue'
 import { useProduct } from '@/composables/useProduct'
 import { formatPrice } from '@/utils/formatPrice'
 import { getStockStatus } from '#shared/stock'
@@ -24,6 +25,10 @@ const { product, notFound, hasError, refresh, ready } = useProduct(id)
 await ready
 
 if (notFound.value) throwNotFound()
+
+// Recorded during SSR too, so the updated cookie is sent with the page.
+// Only a loaded product counts: never a 404 nor a network error.
+if (product.value) useRecentlyViewedStore().record(id)
 
 const cart = useCartStore()
 const quantityInput = ref<string | number>(1)
@@ -149,5 +154,7 @@ useSeoMeta({
         </ul>
       </div>
     </article>
+
+    <RecentlyViewed :exclude-id="id" class="mt-12" />
   </div>
 </template>

@@ -10,6 +10,7 @@ import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, Pagi
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import ProductCard from '@/components/ProductCard.vue'
 import ProductCardSkeleton from '@/components/ProductCardSkeleton.vue'
+import RecentlyViewed from '@/components/RecentlyViewed.vue'
 import { useCategories } from '@/composables/useCategories'
 import { PRODUCTS_PAGE_SIZE, useProducts, type ProductsFilters } from '@/composables/useProducts'
 import { DEFAULT_SORT, SORT_OPTIONS, isSortOption } from '#shared/products'
@@ -221,5 +222,7 @@ function resetFilters() {
         </PaginationContent>
       </Pagination>
     </template>
+
+    <RecentlyViewed class="mt-12" />
   </div>
 </template>
