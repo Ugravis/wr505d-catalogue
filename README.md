@@ -24,6 +24,18 @@ npm run dev
 
 L'application est servie sur `http://localhost:3000`.
 
+### Avis produits
+
+DummyJSON ne renvoie que quelques avis par produit. Pour une démonstration, `NUXT_DEMO_REVIEWS=true` remplace les avis de chaque fiche par ceux de `tests/fixtures/reviews.json` (60 avis) :
+
+```bash
+NUXT_DEMO_REVIEWS=true npm run dev            # bash
+$env:NUXT_DEMO_REVIEWS='true'; npm run dev    # PowerShell
+```
+
+- Pourcentages de l'histogramme : méthode du plus fort reste. Chaque part est arrondie à l'entier inférieur, puis les points manquants vont aux plus grands restes (à égalité, à la meilleure note) : le total fait toujours 100 %.
+- RGPD : l'e-mail des auteurs est retiré par le BFF (`server/utils/reviews.ts`), il n'est présent ni dans l'API, ni dans le HTML.
+
 ## Build & prévisualisation
 
 ```bash
