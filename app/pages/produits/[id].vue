@@ -3,9 +3,11 @@ import { ArrowLeft, RotateCw, ShieldCheck, Star, Truck } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import CompareToggle from '@/components/CompareToggle.vue'
 import ProductGallery from '@/components/ProductGallery.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
 import ProductStock from '@/components/ProductStock.vue'
+import RecentlyViewed from '@/components/RecentlyViewed.vue'
 import { useProduct } from '@/composables/useProduct'
 import { formatPrice } from '@/utils/formatPrice'
 import { getStockStatus } from '#shared/stock'
@@ -23,6 +25,10 @@ const { product, notFound, hasError, refresh, ready } = useProduct(id)
 await ready
 
 if (notFound.value) throwNotFound()
+
+// Recorded during SSR too, so the updated cookie is sent with the page.
+// Only a loaded product counts: never a 404 nor a network error.
+if (product.value) useRecentlyViewedStore().record(id)
 
 const cart = useCartStore()
 const quantityInput = ref<string | number>(1)
@@ -124,6 +130,8 @@ useSeoMeta({
             </Button>
           </div>
 
+          <CompareToggle :product-id="product.id" :product-title="product.title" class="w-fit" />
+
           <p v-if="addToCartError" class="text-sm text-destructive">{{ addToCartError }}</p>
           <p v-else-if="addedToCart" class="text-sm text-muted-foreground">Ajouté au panier.</p>
         </div>
@@ -146,5 +154,7 @@ useSeoMeta({
         </ul>
       </div>
     </article>
+
+    <RecentlyViewed :exclude-id="id" class="mt-12" />
   </div>
 </template>

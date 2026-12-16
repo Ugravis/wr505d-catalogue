@@ -17,5 +17,6 @@ useHead({
       <NuxtPage />
     </main>
     <AppFooter />
+    <CompareBar />
   </div>
 </template>

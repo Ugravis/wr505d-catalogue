@@ -44,6 +44,9 @@ export interface DummyJsonProduct {
   thumbnail: string
 }
 
+/** Light projection of a product, enough for a thumbnail link (BFF `/api/products/summaries`). */
+export type DummyJsonProductSummary = Pick<DummyJsonProduct, 'id' | 'title' | 'price' | 'thumbnail'>
+
 export interface DummyJsonProductListResponse {
   products: DummyJsonProduct[]
   total: number
