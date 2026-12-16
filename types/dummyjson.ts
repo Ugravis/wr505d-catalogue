@@ -4,6 +4,7 @@ export interface DummyJsonProductDimensions {
   depth: number
 }
 
+/** Review as returned by DummyJSON: server-side only, `reviewerEmail` is personal data. */
 export interface DummyJsonProductReview {
   rating: number
   comment: string
@@ -11,6 +12,9 @@ export interface DummyJsonProductReview {
   reviewerName: string
   reviewerEmail: string
 }
+
+/** Review exposed by the BFF, without the author's e-mail. */
+export type Review = Omit<DummyJsonProductReview, 'reviewerEmail'>
 
 export interface DummyJsonProductMeta {
   createdAt: string
@@ -36,7 +40,7 @@ export interface DummyJsonProduct {
   warrantyInformation: string
   shippingInformation: string
   availabilityStatus: string
-  reviews: DummyJsonProductReview[]
+  reviews: Review[]
   returnPolicy: string
   minimumOrderQuantity: number
   meta: DummyJsonProductMeta
@@ -44,11 +48,14 @@ export interface DummyJsonProduct {
   thumbnail: string
 }
 
+/** Product as returned by DummyJSON, before the BFF strips the reviewers' e-mails. */
+export type DummyJsonRawProduct = Omit<DummyJsonProduct, 'reviews'> & { reviews?: DummyJsonProductReview[] }
+
 /** Light projection of a product, enough for a thumbnail link (BFF `/api/products/summaries`). */
 export type DummyJsonProductSummary = Pick<DummyJsonProduct, 'id' | 'title' | 'price' | 'thumbnail'>
 
 export interface DummyJsonProductListResponse {
-  products: DummyJsonProduct[]
+  products: DummyJsonRawProduct[]
   total: number
   skip: number
   limit: number

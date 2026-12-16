@@ -6,10 +6,12 @@ import { Input } from '@/components/ui/input'
 import CompareToggle from '@/components/CompareToggle.vue'
 import ProductGallery from '@/components/ProductGallery.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
+import ProductReviews from '@/components/ProductReviews.vue'
 import ProductStock from '@/components/ProductStock.vue'
 import RecentlyViewed from '@/components/RecentlyViewed.vue'
 import { useProduct } from '@/composables/useProduct'
 import { formatPrice } from '@/utils/formatPrice'
+import { omitReviewParams } from '@/utils/reviews'
 import { getStockStatus } from '#shared/stock'
 
 const route = useRoute()
@@ -74,7 +76,7 @@ useSeoMeta({
 
 <template>
   <div class="mx-auto max-w-6xl px-4 py-8">
-    <NuxtLink :to="{ path: '/produits', query: route.query }" class="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <NuxtLink :to="{ path: '/produits', query: omitReviewParams(route.query) }" class="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft class="size-4" />
       Retour au catalogue
     </NuxtLink>
@@ -154,6 +156,8 @@ useSeoMeta({
         </ul>
       </div>
     </article>
+
+    <ProductReviews v-if="product" :reviews="product.reviews" class="mt-12" />
 
     <RecentlyViewed :exclude-id="id" class="mt-12" />
   </div>

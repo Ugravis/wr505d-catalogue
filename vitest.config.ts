@@ -35,7 +35,7 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: 'v8',
-      include: ['app/utils/promotions.ts', 'shared/utils/recentlyViewed.ts'],
+      include: ['app/utils/promotions.ts', 'app/utils/reviews.ts', 'shared/utils/recentlyViewed.ts'],
       thresholds: {
         lines: 90,
         branches: 90,
