@@ -7,6 +7,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@pinia/nuxt', '@nuxt/eslint', '@nuxt/test-utils', 'shadcn-nuxt'],
   css: ['~/assets/css/tailwind.css'],
+  runtimeConfig: {
+    // NUXT_DEMO_REVIEWS=true serves tests/fixtures/reviews.json on every product page.
+    demoReviews: false
+  },
   routeRules: {
     '/': { redirect: '/produits' }
   },

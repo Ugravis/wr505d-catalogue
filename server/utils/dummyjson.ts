@@ -4,6 +4,7 @@ import type {
   DummyJsonLoginResponse,
   DummyJsonProduct,
   DummyJsonProductListResponse,
+  DummyJsonRawProduct,
   DummyJsonRefreshResponse,
   DummyJsonUser
 } from '#types/dummyjson'
@@ -27,11 +28,13 @@ async function fetchUpstreamProducts(search: string, category: string, sort: Sor
 
   const response = await $fetch<DummyJsonProductListResponse>(endpoint, { query: params })
 
+  const products = response.products.map(toPublicProduct)
+
   // DummyJSON can't combine full-text search with a category filter, so when both
   // are set we search upstream and narrow down to the category ourselves.
   return search && category
-    ? response.products.filter(product => product.category === category)
-    : response.products
+    ? products.filter(product => product.category === category)
+    : products
 }
 
 /**
@@ -41,7 +44,7 @@ async function fetchUpstreamProducts(search: string, category: string, sort: Sor
  * re-hitting DummyJSON for every keystroke or page change.
  */
 export const getUpstreamProducts = defineCachedFunction(fetchUpstreamProducts, {
-  name: 'dummyjson-products',
+  name: 'dummyjson-public-products',
   maxAge: 60,
   getKey: (search, category, sort) => `${search || '_'}:${category || '_'}:${sort}`
 })
@@ -57,7 +60,7 @@ export const getUpstreamCategories = defineCachedFunction(
 
 async function fetchUpstreamProduct(id: number): Promise<DummyJsonProduct> {
   try {
-    return await $fetch<DummyJsonProduct>(`${DUMMYJSON_BASE}/products/${id}`)
+    return toPublicProduct(await $fetch<DummyJsonRawProduct>(`${DUMMYJSON_BASE}/products/${id}`))
   } catch (error) {
     throw hasStatusCode(error, 404)
       ? createError({ statusCode: 404, statusMessage: 'Produit introuvable' })
@@ -65,8 +68,9 @@ async function fetchUpstreamProduct(id: number): Promise<DummyJsonProduct> {
   }
 }
 
+// "public" in the cache names: entries cached before e-mails were stripped must never be served again.
 export const getUpstreamProduct = defineCachedFunction(fetchUpstreamProduct, {
-  name: 'dummyjson-product',
+  name: 'dummyjson-public-product',
   maxAge: 60,
   getKey: (id: number) => String(id)
 })
