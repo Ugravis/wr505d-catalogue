@@ -1,4 +1,7 @@
 import type {
+  DummyJsonAddCartRequest,
+  DummyJsonAddCartResponse,
+  DummyJsonCartListResponse,
   DummyJsonCategory,
   DummyJsonLoginRequest,
   DummyJsonLoginResponse,
@@ -6,9 +9,12 @@ import type {
   DummyJsonProductListResponse,
   DummyJsonRawProduct,
   DummyJsonRefreshResponse,
-  DummyJsonUser
+  DummyJsonUser,
+  DummyJsonUserProfile
 } from '#types/dummyjson'
 import { ACCESS_TOKEN_MAX_AGE } from '#shared/auth'
+import type { CartItem } from '#shared/cart'
+import type { CheckoutContact } from '#shared/checkout'
 import { hasStatusCode } from '#shared/errors'
 import { SORT_OPTIONS, type SortOption } from '#shared/products'
 
@@ -97,16 +103,52 @@ export async function loginUpstream(body: DummyJsonLoginRequest): Promise<DummyJ
   }
 }
 
-export async function fetchMeUpstream(accessToken: string): Promise<DummyJsonUser> {
+async function fetchProfileUpstream(accessToken: string): Promise<DummyJsonUserProfile> {
   try {
-    const user = await $fetch<DummyJsonUser>(`${DUMMYJSON_BASE}/auth/me`, {
+    return await $fetch<DummyJsonUserProfile>(`${DUMMYJSON_BASE}/auth/me`, {
       headers: { Authorization: `Bearer ${accessToken}` }
     })
-    return pickUser(user)
   } catch (error) {
     throw hasStatusCode(error, 401)
       ? createError({ statusCode: 401, statusMessage: 'Session invalide' })
       : createError({ statusCode: 502, statusMessage: 'Service d\'authentification indisponible' })
+  }
+}
+
+export async function fetchMeUpstream(accessToken: string): Promise<DummyJsonUser> {
+  return pickUser(await fetchProfileUpstream(accessToken))
+}
+
+/** Contact details of the signed-in user, limited to what the checkout form needs. */
+export async function fetchContactUpstream(accessToken: string): Promise<CheckoutContact> {
+  const { firstName, lastName, phone, address } = await fetchProfileUpstream(accessToken)
+  return {
+    fullName: `${firstName} ${lastName}`,
+    address: address.address,
+    postalCode: address.postalCode,
+    city: address.city,
+    phone
+  }
+}
+
+export async function fetchUserCartItemsUpstream(userId: number): Promise<CartItem[]> {
+  try {
+    const { carts } = await $fetch<DummyJsonCartListResponse>(`${DUMMYJSON_BASE}/carts/user/${userId}`)
+    return carts.flatMap(cart => cart.products.map(({ id, quantity }) => ({ productId: id, quantity })))
+  } catch {
+    throw createError({ statusCode: 502, statusMessage: 'Service panier indisponible' })
+  }
+}
+
+export async function addCartUpstream(userId: number, items: CartItem[]): Promise<DummyJsonAddCartResponse> {
+  const body: DummyJsonAddCartRequest = {
+    userId,
+    products: items.map(({ productId, quantity }) => ({ id: productId, quantity }))
+  }
+  try {
+    return await $fetch<DummyJsonAddCartResponse>(`${DUMMYJSON_BASE}/carts/add`, { method: 'POST', body })
+  } catch {
+    throw createError({ statusCode: 502, statusMessage: 'Service commande indisponible' })
   }
 }
 
