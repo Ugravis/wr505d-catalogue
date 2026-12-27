@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { version } from './package.json'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -23,6 +24,7 @@ export default defineNuxtConfig({
     // NUXT_DEMO_REVIEWS=true serves tests/fixtures/reviews.json on every product page.
     demoReviews: false,
     public: {
+      appVersion: version,
       // NUXT_PUBLIC_SITE_URL: origin of the canonical, sitemap and sharing URLs. Defaults to the one of the request.
       siteUrl: ''
     }

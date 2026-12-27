@@ -2,6 +2,16 @@
 
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
+## [0.3.1] - 2026-12-27
+
+### Ajouts
+
+- Pied de page : lien GitHub, équipe, cadre du cours et version du site (#47).
+
+### Documentation
+
+- README : liens, captures d'écran, architecture, choix techniques, rôles et badges (#47).
+
 ## [0.3.0] - 2026-12-27
 
 ### Ajouts
