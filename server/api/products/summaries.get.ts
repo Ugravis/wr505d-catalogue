@@ -17,7 +17,7 @@ export default defineEventHandler(async (event): Promise<DummyJsonProductSummary
 
   return results.flatMap((result) => {
     if (result.status !== 'fulfilled') return []
-    const { id, title, price, thumbnail } = result.value
-    return [{ id, title, price, thumbnail }]
+    const { id, title, price, thumbnail, category } = result.value
+    return [{ id, title, price, thumbnail, category }]
   })
 })

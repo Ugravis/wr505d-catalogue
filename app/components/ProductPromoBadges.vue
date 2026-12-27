@@ -11,6 +11,6 @@ const isBeauty = computed(() => props.product.category === 'beauty')
 
 <template>
   <div v-if="isBeauty" class="flex flex-wrap gap-1.5">
-    <Badge variant="secondary">-10 % dès 3 articles beauté</Badge>
+    <Badge class="light-surface border-transparent bg-white text-foreground">-10 % dès 3 articles beauté</Badge>
   </div>
 </template>
