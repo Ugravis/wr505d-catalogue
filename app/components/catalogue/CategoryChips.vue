@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { getCategoryToneClass } from '@/utils/categoryTone'
 import type { DummyJsonCategory } from '#types/dummyjson'
 
-const COLLAPSED_COUNT = 6
+const COLLAPSED_COUNT = 5
 
 const props = defineProps<{
   categories: DummyJsonCategory[]

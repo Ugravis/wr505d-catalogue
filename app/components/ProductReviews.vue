@@ -79,7 +79,7 @@ function reset() {
             <span class="flex gap-0.5" role="img" :aria-label="`${review.rating} / 5`">
               <Star v-for="n in review.rating" :key="n" class="size-5 fill-current" aria-hidden="true" />
             </span>
-            <p class="font-heading text-xl leading-tight font-extrabold tracking-[-0.02em] wrap-break-word md:text-2xl">{{ review.comment }}</p>
+            <p lang="en" class="font-heading text-xl leading-tight font-extrabold tracking-[-0.02em] wrap-break-word md:text-2xl">{{ review.comment }}</p>
             <div class="mt-auto text-[0.9375rem]">
               <span class="block font-bold">{{ review.reviewerName }}</span>
               <time :datetime="review.date">{{ formatReviewDate(review.date) }}</time>
