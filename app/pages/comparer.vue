@@ -12,6 +12,8 @@ useSeoMeta({
   description: 'Comparez jusqu\'à 3 produits côte à côte : prix, remise, note, stock, dimensions, garantie et livraison.'
 })
 
+useCanonical('/comparer')
+
 const route = useRoute()
 const compare = useCompareStore()
 

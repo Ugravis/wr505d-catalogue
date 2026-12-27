@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 
 useSeoMeta({
   title: 'Panier',
-  description: 'Votre panier d\'achats.'
+  description: 'Votre panier d\'achats.',
+  robots: 'noindex'
 })
 </script>
 

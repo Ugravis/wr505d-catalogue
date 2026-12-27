@@ -5,7 +5,8 @@ import { isCheckoutPath } from '@/utils/routes'
 
 useSeoMeta({
   title: 'Connexion',
-  description: 'Connectez-vous à votre compte.'
+  description: 'Connectez-vous à votre compte.',
+  robots: 'noindex'
 })
 
 const route = useRoute()

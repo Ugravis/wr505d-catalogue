@@ -4,6 +4,15 @@ import { MAIN_CONTENT_ID, focusMainContent } from '@/utils/focus'
 const { hasHeader, hasTabBar } = useMobileChrome()
 
 useDocumentPreferences()
+
+// Defaults for the shared links, overridden by the pages.
+useSeoMeta({
+  ogSiteName: 'ChampaShop',
+  ogType: 'website',
+  ogLocale: 'fr_FR',
+  ogImage: useSiteUrl()('/og.png'),
+  twitterCard: 'summary_large_image'
+})
 usePageFade(useTemplateRef<HTMLElement>('main'))
 </script>
 

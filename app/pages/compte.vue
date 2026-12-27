@@ -6,7 +6,8 @@ definePageMeta({ middleware: 'auth' })
 
 useSeoMeta({
   title: 'Mon compte',
-  description: 'Gérez votre compte.'
+  description: 'Gérez votre compte.',
+  robots: 'noindex'
 })
 
 const auth = useAuthStore()
