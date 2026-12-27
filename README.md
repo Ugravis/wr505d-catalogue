@@ -58,11 +58,12 @@ npm run lint          # ESLint
 npm run typecheck     # vue-tsc
 npm run test          # Vitest (unitaires + Nuxt)
 npm run test:coverage # Vitest avec couverture
+npm run test:e2e      # Playwright, sur le build de production (après npm run build)
 npm run lighthouse    # Rapports Lighthouse dans docs/lighthouse (après npm run build)
 npm run check-all     # lint + typecheck + test:coverage
 ```
 
-`lighthouse` utilise le Chromium de Playwright : `npx playwright install chromium`. Compte rendu : [`docs/accessibilite.md`](docs/accessibilite.md).
+`test:e2e` et `lighthouse` utilisent le Chromium de Playwright : `npx playwright install chromium`. Compte rendu : [`docs/accessibilite.md`](docs/accessibilite.md).
 
 ## Conventions de contribution
 
