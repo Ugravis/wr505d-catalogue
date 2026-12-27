@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import CompareToggle from '@/components/CompareToggle.vue'
+import FavoriteToggle from '@/components/FavoriteToggle.vue'
 import MobileActionBar from '@/components/MobileActionBar.vue'
 import ProductGallery from '@/components/ProductGallery.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
@@ -12,10 +13,13 @@ import ProductRating from '@/components/ProductRating.vue'
 import ProductReviews from '@/components/ProductReviews.vue'
 import ProductStock from '@/components/ProductStock.vue'
 import RecentlyViewed from '@/components/RecentlyViewed.vue'
+import SimilarProducts from '@/components/SimilarProducts.vue'
 import { useProduct } from '@/composables/useProduct'
 import { getCategoryToneClass } from '@/utils/categoryTone'
+import { getCategoryLabel, getShippingLabel, getWarrantyLabel } from '@/utils/productLabels'
 import { formatPrice } from '@/utils/formatPrice'
 import { omitReviewParams } from '@/utils/reviews'
+import { buildBreadcrumbJsonLd, buildProductJsonLd, serializeJsonLd } from '@/utils/structuredData'
 import { getStockStatus } from '#shared/stock'
 
 const route = useRoute()
@@ -67,14 +71,28 @@ const images = computed(() => {
   return product.value.images.length > 0 ? product.value.images : [product.value.thumbnail]
 })
 
+const canonicalPath = `/produits/${id}`
+useCanonical(canonicalPath)
 useSeoMeta({
   title: () => product.value?.title ?? 'Produit',
   description: () => product.value?.description ?? '',
-  ogType: 'website',
   ogTitle: () => product.value?.title ?? 'Produit',
   ogDescription: () => product.value?.description ?? '',
-  ogImage: () => product.value?.thumbnail,
-  twitterCard: 'summary_large_image'
+  ogImage: () => images.value[0]
+})
+
+const toSiteUrl = useSiteUrl()
+useHead({
+  script: computed(() => product.value
+    ? [
+        buildProductJsonLd(product.value, toSiteUrl(canonicalPath)),
+        buildBreadcrumbJsonLd([
+          { name: 'Produits', url: toSiteUrl('/produits') },
+          { name: getCategoryLabel(product.value.category), url: toSiteUrl(`/produits?category=${product.value.category}`) },
+          { name: product.value.title, url: toSiteUrl(canonicalPath) }
+        ])
+      ].map(data => ({ type: 'application/ld+json', innerHTML: serializeJsonLd(data) }))
+    : [])
 })
 </script>
 
@@ -107,7 +125,10 @@ useSeoMeta({
           :tone-class="getCategoryToneClass(product.category)"
           class="rounded-b-[2.25rem] md:h-full md:rounded-[2.75rem]"
         />
-        <CompareToggle :product-id="product.id" :product-title="product.title" icon-only class="absolute top-2.5 right-3.5 md:hidden" />
+        <div class="absolute top-2.5 right-3.5 flex gap-2 md:top-5 md:right-5">
+          <FavoriteToggle :product-id="product.id" :product-title="product.title" />
+          <CompareToggle :product-id="product.id" :product-title="product.title" icon-only class="md:hidden" />
+        </div>
       </div>
 
       <div class="flex min-w-0 flex-col gap-4 md:justify-center md:gap-5 md:py-6">
@@ -127,7 +148,8 @@ useSeoMeta({
           </div>
         </div>
 
-        <p class="max-w-prose md:text-lg">{{ product.description }}</p>
+        <!-- The texts of DummyJSON are in English. -->
+        <p lang="en" class="max-w-prose md:text-lg">{{ product.description }}</p>
 
         <MobileActionBar class="flex-wrap gap-y-1.5 md:gap-y-3">
           <!-- Always rendered: a live region must exist before its content changes to be announced. -->
@@ -165,14 +187,14 @@ useSeoMeta({
             <ShieldCheck class="size-6 shrink-0 md:size-7" aria-hidden="true" />
             <div>
               <p class="font-bold">Garantie</p>
-              <p>{{ product.warrantyInformation }}</p>
+              <p>{{ getWarrantyLabel(product.warrantyInformation) }}</p>
             </div>
           </li>
           <li class="light-surface flex flex-col gap-2 rounded-3xl bg-sky p-4 md:rounded-[1.75rem] md:p-5">
             <Truck class="size-6 shrink-0 md:size-7" aria-hidden="true" />
             <div>
               <p class="font-bold">Livraison</p>
-              <p>{{ product.shippingInformation }}</p>
+              <p>{{ getShippingLabel(product.shippingInformation) }}</p>
             </div>
           </li>
         </ul>
@@ -180,6 +202,8 @@ useSeoMeta({
     </article>
 
     <ProductReviews v-if="product" :reviews="product.reviews" class="mt-12 md:mt-18" />
+
+    <SimilarProducts v-if="product" :product-id="product.id" :category="product.category" class="mt-12 md:mt-18" />
 
     <RecentlyViewed :exclude-id="id" class="mt-12 md:mt-18" />
   </div>
