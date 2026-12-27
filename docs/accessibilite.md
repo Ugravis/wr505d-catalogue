@@ -61,3 +61,7 @@ Le panneau « Accessibilité » s'ouvre depuis l'en-tête et le pied de page. Le
 | Texte espacé | Lettres, mots et lignes plus écartés |
 | Liens soulignés | Liens repérables sans la couleur |
 | Animations réduites | Coupe les animations, comme le réglage du système |
+
+## Contrôle automatique
+
+`tests/e2e/accessibility.spec.ts` analyse 10 pages avec axe (WCAG 2.2 AA), en thème clair et sombre, sur ordinateur et mobile. Une violation fait échouer la CI, en complément du seuil Lighthouse.

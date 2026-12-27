@@ -44,6 +44,14 @@ $env:NUXT_DEMO_REVIEWS='true'; npm run dev    # PowerShell
 - Le paiement est fictif : aucun numéro n'est demandé.
 - Le panier du compte est fusionné à **chaque** connexion. DummyJSON ne persiste rien : `GET /carts/user/{id}` renvoie toujours le même panier, même après une commande, et `POST /carts/add` toujours le même numéro.
 
+### Référencement
+
+- `NUXT_PUBLIC_SITE_URL` : origine publique du site (ex. `https://champashop.fr`), utilisée pour les URL canoniques, le partage et le sitemap. À définir en production ; par défaut, l'origine de la requête.
+- `/sitemap.xml` et `/robots.txt` sont générés par le serveur. Le sitemap liste le catalogue, les catégories et les fiches produit.
+- URL canonique : seuls la catégorie et la page sont conservés, pas les tris, les prix ni les filtres d'avis.
+- Fiche produit : données structurées `Product` et `BreadcrumbList`.
+- Les libellés DummyJSON issus de listes fermées (catégories, garantie, livraison, disponibilité) sont traduits dans `app/utils/productLabels.ts`. Les descriptions et les avis restent en anglais, balisés `lang="en"`.
+
 ## Build & prévisualisation
 
 ```bash
