@@ -2,7 +2,6 @@
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import LiveAlert from '@/components/LiveAlert.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 
 const emit = defineEmits<{ success: [] }>()
@@ -48,48 +47,43 @@ async function submit() {
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardDescription>Compte de démo : emilys / emilyspass</CardDescription>
-    </CardHeader>
-    <CardContent>
-      <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-        <FormErrorSummary ref="summary" :errors="errors" />
+  <form class="flex flex-col gap-5" novalidate @submit.prevent="submit">
+    <p class="light-surface rounded-3xl bg-butter px-5 py-3.5 font-semibold">Compte de démo : emilys / emilyspass</p>
 
-        <div class="flex flex-col gap-1.5">
-          <label for="username" class="text-sm font-medium">Nom d'utilisateur (obligatoire)</label>
-          <Input
-            id="username"
-            v-model="username"
-            autocomplete="username"
-            aria-required="true"
-            :aria-invalid="Boolean(usernameError)"
-            :aria-describedby="usernameError ? 'username-error' : undefined"
-          />
-          <p v-if="usernameError" id="username-error" class="text-sm text-destructive">{{ usernameError }}</p>
-        </div>
+    <FormErrorSummary ref="summary" :errors="errors" />
 
-        <div class="flex flex-col gap-1.5">
-          <label for="password" class="text-sm font-medium">Mot de passe (obligatoire)</label>
-          <Input
-            id="password"
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
-            aria-required="true"
-            :aria-invalid="Boolean(passwordError)"
-            :aria-describedby="passwordError ? 'password-error' : undefined"
-          />
-          <p v-if="passwordError" id="password-error" class="text-sm text-destructive">{{ passwordError }}</p>
-        </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="username" class="font-semibold">Nom d'utilisateur (obligatoire)</label>
+      <Input
+        id="username"
+        v-model="username"
+        autocomplete="username"
+        aria-required="true"
+        :aria-invalid="Boolean(usernameError)"
+        :aria-describedby="usernameError ? 'username-error' : undefined"
+      />
+      <p v-if="usernameError" id="username-error" class="font-semibold text-destructive">{{ usernameError }}</p>
+    </div>
 
-        <LiveAlert :message="errorMessage" />
+    <div class="flex flex-col gap-1.5">
+      <label for="password" class="font-semibold">Mot de passe (obligatoire)</label>
+      <Input
+        id="password"
+        v-model="password"
+        type="password"
+        autocomplete="current-password"
+        aria-required="true"
+        :aria-invalid="Boolean(passwordError)"
+        :aria-describedby="passwordError ? 'password-error' : undefined"
+      />
+      <p v-if="passwordError" id="password-error" class="font-semibold text-destructive">{{ passwordError }}</p>
+    </div>
 
-        <!-- aria-disabled rather than disabled: a disabled button would lose the focus. -->
-        <Button type="submit" :aria-disabled="pending" class="aria-disabled:opacity-50">
-          {{ pending ? 'Connexion...' : 'Se connecter' }}
-        </Button>
-      </form>
-    </CardContent>
-  </Card>
+    <LiveAlert :message="errorMessage" />
+
+    <!-- aria-disabled rather than disabled: a disabled button would lose the focus. -->
+    <Button type="submit" size="lg" :aria-disabled="pending" class="aria-disabled:opacity-50">
+      {{ pending ? 'Connexion...' : 'Se connecter' }}
+    </Button>
+  </form>
 </template>

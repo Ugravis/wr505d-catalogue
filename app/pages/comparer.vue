@@ -3,6 +3,7 @@ import { GitCompareArrows, Link2, RotateCw } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import CompareTable from '@/components/CompareTable.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import { useCompareProducts } from '@/composables/useCompareProducts'
 import { isSameSelection, parseCompareIds, serializeCompareIds } from '#shared/compare'
 
@@ -70,9 +71,9 @@ async function copyLink() {
 </script>
 
 <template>
-  <div class="mx-auto min-w-0 max-w-6xl px-4 py-8">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-2xl font-bold">Comparateur de produits</h1>
+  <div class="mx-auto w-full min-w-0 max-w-[85rem] px-4 pt-2 md:px-10">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4 md:mb-8">
+      <h1 class="text-[2.375rem] leading-[0.95] md:text-[clamp(3rem,5.4vw,4.75rem)]">Comparateur de produits</h1>
       <Button v-if="products.length > 0" type="button" variant="outline" size="sm" @click="copyLink">
         <Link2 class="size-4" aria-hidden="true" />
         Copier le lien
@@ -80,8 +81,8 @@ async function copyLink() {
     </div>
 
     <div aria-live="polite" role="status">
-      <p v-if="copyStatus === 'copied'" class="mb-4 text-sm text-muted-foreground">Lien copié dans le presse-papiers.</p>
-      <div v-else-if="copyStatus === 'fallback'" class="mb-4 flex flex-col gap-1.5 text-sm">
+      <p v-if="copyStatus === 'copied'" class="mb-4 font-semibold">Lien copié dans le presse-papiers.</p>
+      <div v-else-if="copyStatus === 'fallback'" class="mb-4 flex flex-col gap-1.5">
         <label for="share-url" class="text-muted-foreground">
           Copie automatique indisponible : sélectionnez le lien ci-dessous et copiez-le (Ctrl+C).
         </label>
@@ -90,7 +91,7 @@ async function copyLink() {
           ref="fallbackInput"
           :value="shareUrl"
           readonly
-          class="h-9 w-full rounded-md border bg-transparent px-3"
+          class="h-12 w-full rounded-full border-[1.5px] border-input bg-background px-5"
         >
       </div>
     </div>
@@ -119,17 +120,15 @@ async function copyLink() {
 
     <CompareTable v-if="products.length > 0" :products="products" />
 
-    <div v-else-if="failedIds.length === 0" class="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-      <GitCompareArrows class="size-10" aria-hidden="true" />
-      <p class="text-lg font-medium">Aucun produit à comparer</p>
+    <EmptyState v-else-if="failedIds.length === 0" title="Aucun produit à comparer" :icon="GitCompareArrows">
       <div class="flex flex-wrap justify-center gap-2">
-        <Button as-child variant="outline">
+        <Button as-child>
           <NuxtLink to="/produits">Voir le catalogue</NuxtLink>
         </Button>
         <Button v-if="compare.count > 0" as-child variant="ghost">
           <NuxtLink :to="ownSelectionLink">Voir ma sélection ({{ compare.count }})</NuxtLink>
         </Button>
       </div>
-    </div>
+    </EmptyState>
   </div>
 </template>
