@@ -13,15 +13,12 @@ import PriceFilter from '@/components/catalogue/PriceFilter.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import ProductCardSkeleton from '@/components/ProductCardSkeleton.vue'
+import ProductGrid from '@/components/ProductGrid.vue'
 import RecentlyViewed from '@/components/RecentlyViewed.vue'
 import { useCategories } from '@/composables/useCategories'
 import { PRODUCTS_PAGE_SIZE, useProducts, type ProductsFilters } from '@/composables/useProducts'
+import { getCategoryLabel } from '@/utils/productLabels'
 import { DEFAULT_SORT, SORT_OPTIONS, isSortOption } from '#shared/products'
-
-useSeoMeta({
-  title: 'Produits',
-  description: 'Parcourez notre catalogue de produits : recherche, filtres, tri et pagination.'
-})
 
 const route = useRoute()
 const router = useRouter()
@@ -46,6 +43,31 @@ const filters = computed<ProductsFilters>(() => ({
   maxPrice: parsePrice(route.query.maxPrice),
   sort: isSortOption(route.query.sort) ? route.query.sort : DEFAULT_SORT
 }))
+
+const categoryLabel = computed(() => filters.value.category ? getCategoryLabel(filters.value.category) : '')
+const pageTitle = computed(() => {
+  const title = categoryLabel.value || 'Produits'
+  return filters.value.page > 1 ? `${title} – Page ${filters.value.page}` : title
+})
+const pageDescription = computed(() => categoryLabel.value
+  ? `Découvrez les produits de la catégorie ${categoryLabel.value} chez ChampaShop.`
+  : 'Parcourez notre catalogue de produits : recherche, filtres, tri et pagination.')
+
+// The sort, the price and the review parameters show the same products: they are left out.
+useCanonical(() => {
+  const query = new URLSearchParams()
+  if (filters.value.category) query.set('category', filters.value.category)
+  if (filters.value.page > 1) query.set('page', String(filters.value.page))
+  return query.size > 0 ? `/produits?${query}` : '/produits'
+})
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  ogTitle: () => `${pageTitle.value} · ChampaShop`,
+  ogDescription: pageDescription,
+  // An endless number of result pages is of no use to search engines.
+  robots: () => filters.value.search ? 'noindex, follow' : undefined
+})
 
 const { products, pending, error, pageCount, refresh } = useProducts(filters)
 
@@ -109,7 +131,7 @@ function resetFilters() {
 
 <template>
   <div class="mx-auto w-full max-w-[85rem] px-4 md:px-10 pt-1">
-    <CatalogueHero v-model:search="searchInput" />
+    <CatalogueHero v-model:search="searchInput" :categories="categories" />
 
     <CategoryChips :categories="categories" :selected="filters.category" class="mt-7 max-md:hidden" />
 
@@ -157,9 +179,9 @@ function resetFilters() {
       </AlertDescription>
     </Alert>
 
-    <div v-else-if="pending" class="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-3 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] md:gap-x-5 md:gap-y-10">
+    <ProductGrid v-else-if="pending">
       <ProductCardSkeleton v-for="n in PRODUCTS_PAGE_SIZE" :key="n" />
-    </div>
+    </ProductGrid>
 
     <EmptyState v-else-if="products.length === 0" title="Aucun résultat" :icon="SearchX">
       <p class="text-muted-foreground">Essayez d'élargir votre recherche ou vos filtres.</p>
@@ -167,9 +189,9 @@ function resetFilters() {
     </EmptyState>
 
     <template v-else>
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-3 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] md:gap-x-5 md:gap-y-10">
+      <ProductGrid>
         <ProductCard v-for="product in products" :key="product.id" :product="product" />
-      </div>
+      </ProductGrid>
 
       <Pagination
         v-if="pageCount > 1"
