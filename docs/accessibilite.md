@@ -47,7 +47,17 @@ Parcours automatisés dans Chromium avec de vraies frappes (Tab, Entrée, Espace
 | Niveaux de titre sautés, `<h1>` absent de la connexion et du compte | Hiérarchie corrigée |
 | `<dl>` des totaux invalide (détecté par Lighthouse) | Structure `dt`/`dd` corrigée |
 | Libellés anglais (« Next », « Previous », « Close ») | Traduits |
+| Bordure des champs de formulaire sous le contraste de 3:1 | Teinte plus foncée : 4,4:1 sur fond blanc, 3,2:1 sur fond rose |
 
-## Limite connue
+## Réglages proposés
 
-La bordure des champs de formulaire, gris clair, reste sous le contraste de 3:1. Chaque champ est toutefois identifié par un libellé visible.
+Le panneau « Accessibilité » s'ouvre depuis l'en-tête et le pied de page. Les réglages sont enregistrés dans un cookie et appliqués dès le rendu serveur.
+
+| Réglage | Effet |
+| --- | --- |
+| Thème | Système (par défaut), clair ou sombre |
+| Taille du texte | 100 %, 112,5 % ou 125 % |
+| Contraste renforcé | Textes et bordures plus marqués |
+| Texte espacé | Lettres, mots et lignes plus écartés |
+| Liens soulignés | Liens repérables sans la couleur |
+| Animations réduites | Coupe les animations, comme le réglage du système |
