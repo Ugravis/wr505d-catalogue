@@ -4,14 +4,17 @@ import { cn } from "@/lib/utils"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
+  /** Heading level matching the outline of the page. */
+  as?: "h1" | "h2" | "h3"
 }>()
 </script>
 
 <template>
-  <h3
+  <component
+    :is="props.as ?? 'h3'"
     data-slot="card-title"
     :class="cn('leading-none font-semibold', props.class)"
   >
     <slot />
-  </h3>
+  </component>
 </template>

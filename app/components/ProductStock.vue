@@ -18,7 +18,7 @@ const variant = computed(() => VARIANTS[status.value.kind])
 </script>
 
 <template>
-  <Badge :variant="variant" :class="status.kind === 'low' ? 'border-orange-500 text-orange-600' : ''">
+  <Badge :variant="variant" :class="status.kind === 'low' ? 'border-orange-500 text-orange-700 dark:text-orange-400' : ''">
     {{ label }}
   </Badge>
 </template>

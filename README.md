@@ -39,6 +39,7 @@ $env:NUXT_DEMO_REVIEWS='true'; npm run dev    # PowerShell
 ### Tunnel de commande
 
 - `/commande?etape=…` : une étape dont les prérequis manquent renvoie à la plus proche accessible.
+- Un invité est redirigé vers `/connexion?redirect=/commande` (étape 2), puis revient au tunnel.
 - La saisie est gardée dans `sessionStorage` (jamais dans un cookie), effacée après la commande et à la déconnexion. Les coordonnées sont validées par le BFF, mais pas transmises à DummyJSON.
 - Le paiement est fictif : aucun numéro n'est demandé.
 - Le panier du compte est fusionné à **chaque** connexion. DummyJSON ne persiste rien : `GET /carts/user/{id}` renvoie toujours le même panier, même après une commande, et `POST /carts/add` toujours le même numéro.
@@ -57,9 +58,11 @@ npm run lint          # ESLint
 npm run typecheck     # vue-tsc
 npm run test          # Vitest (unitaires + Nuxt)
 npm run test:coverage # Vitest avec couverture
-npm run test:e2e      # Playwright
+npm run lighthouse    # Rapports Lighthouse dans docs/lighthouse (après npm run build)
 npm run check-all     # lint + typecheck + test:coverage
 ```
+
+`lighthouse` utilise le Chromium de Playwright : `npx playwright install chromium`. Compte rendu : [`docs/accessibilite.md`](docs/accessibilite.md).
 
 ## Conventions de contribution
 

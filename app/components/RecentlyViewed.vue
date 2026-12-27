@@ -22,7 +22,7 @@ await ready
       <Button variant="ghost" size="sm" @click="history.clear()">Effacer l'historique</Button>
     </div>
 
-    <ul class="flex gap-4 overflow-x-auto pb-2">
+    <ul class="flex gap-4 overflow-x-auto p-1 pb-2">
       <li v-for="product in products" :key="product.id" class="w-36 shrink-0">
         <NuxtLink :to="`/produits/${product.id}`" class="group flex flex-col gap-2">
           <div class="aspect-square overflow-hidden rounded-md border bg-muted">

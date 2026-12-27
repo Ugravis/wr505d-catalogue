@@ -2,11 +2,13 @@
 import { Maximize2, ShoppingCart } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { getCartLabel } from '@/utils/cartLines'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import CartContents from '@/components/CartContents.vue'
 
 const cart = useCartStore()
 const open = ref(false)
+const cartLabel = computed(() => getCartLabel(cart.itemCount))
 </script>
 
 <template>
@@ -15,7 +17,7 @@ const open = ref(false)
       <button
         type="button"
         class="relative hidden size-10 items-center justify-center rounded-md hover:bg-accent md:inline-flex"
-        aria-label="Voir le panier"
+        :aria-label="cartLabel"
       >
         <ShoppingCart class="size-5" />
         <Badge

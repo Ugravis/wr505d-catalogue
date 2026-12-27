@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CartItemLine } from '../../app/composables/useCartItems'
 import type { DummyJsonProduct } from '../../types/dummyjson'
-import { toPromoLines } from '../../app/utils/cartLines'
+import { getCartLabel, toPromoLines } from '../../app/utils/cartLines'
 
 function okLine(productId: number, category: string, price: number, quantity: number): CartItemLine {
   return { productId, quantity, status: 'ok', product: { category, price } as DummyJsonProduct }
@@ -26,5 +26,15 @@ describe('toPromoLines', () => {
       { productId: 3, quantity: 1, status: 'error' }
     ]
     expect(toPromoLines(lines).map(line => line.productId)).toEqual([1])
+  })
+})
+
+describe('getCartLabel', () => {
+  it.each([
+    [0, 'Voir le panier'],
+    [1, 'Voir le panier, 1 article'],
+    [3, 'Voir le panier, 3 articles']
+  ])('names the button for %i item(s)', (count, expected) => {
+    expect(getCartLabel(count)).toBe(expected)
   })
 })

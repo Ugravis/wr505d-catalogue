@@ -24,6 +24,7 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --focus-ring: var(--foreground);
 }
 
 .dark {
@@ -81,4 +82,13 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/*
+ * Unlayered on purpose, to win over the `outline-none` of the shadcn components:
+ * their translucent ring alone is below the 3:1 contrast required for a focus indicator.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

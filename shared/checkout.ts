@@ -14,6 +14,16 @@ export function isCheckoutStep(value: unknown): value is CheckoutStep {
   return CHECKOUT_STEPS.some(step => step.id === value)
 }
 
+export function getCheckoutStepLabel(step: CheckoutStep): string {
+  return CHECKOUT_STEPS.find(({ id }) => id === step)!.label
+}
+
+/** Page title of a step, e.g. "Étape 3 sur 5 – Coordonnées · ChampaShop". */
+export function getCheckoutPageTitle(step: CheckoutStep): string {
+  const position = CHECKOUT_STEPS.findIndex(({ id }) => id === step) + 1
+  return `Étape ${position} sur ${CHECKOUT_STEPS.length} – ${getCheckoutStepLabel(step)} · ChampaShop`
+}
+
 export interface CheckoutProgress {
   hasItems: boolean
   isAuthenticated: boolean

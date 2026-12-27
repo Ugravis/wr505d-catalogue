@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { ShoppingCart, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import { focusMainContent } from '@/utils/focus'
 
 const { message, dismiss } = useCartNotice()
+
+function close() {
+  dismiss()
+  focusMainContent({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -15,7 +21,7 @@ const { message, dismiss } = useCartNotice()
           {{ message }}
         </p>
       </div>
-      <Button v-if="message" size="icon" variant="ghost" aria-label="Fermer le message" @click="dismiss">
+      <Button v-if="message" size="icon" variant="ghost" aria-label="Fermer le message" @click="close">
         <X class="size-4" />
       </Button>
     </div>

@@ -27,6 +27,7 @@ const { lines, pending, refresh } = useCartItems()
 
 const promoCode = toRef(cart, 'promoCode')
 const promoInput = ref(promoCode.value)
+const promoFieldId = useId()
 const summary = useCartSummary(lines, promoCode)
 
 function lineDiscounts(productId: number) {
@@ -38,6 +39,16 @@ function applyPromoCode() {
 }
 
 const errors = reactive(new Map<number, string>())
+// The cart sheet and the cart page can be displayed at the same time.
+const errorIdPrefix = useId()
+const status = ref('')
+const root = useTemplateRef<HTMLDivElement>('root')
+
+/** The focused control is about to disappear: keep keyboard users in the cart. */
+async function focusCart() {
+  await nextTick()
+  root.value?.focus()
+}
 
 function clearError(productId: number) {
   errors.delete(productId)
@@ -52,15 +63,33 @@ function updateQuantity(productId: number, quantity: number, stock: number) {
   }
 }
 
-function remove(productId: number) {
+/** An empty field is a value being typed, not a request to remove the line. */
+function typeQuantity(productId: number, value: string | number, stock: number) {
+  if (value === '') return
+  updateQuantity(productId, Number(value), stock)
+}
+
+async function remove(productId: number, title = 'Article') {
   cart.removeItem(productId)
   clearError(productId)
+  status.value = `${title} : retiré du panier.`
+  await focusCart()
+}
+
+/** By default the focus goes back to the "clear" button, gone once the cart is empty. */
+function restoreFocusAfterDialog(event: Event) {
+  if (cart.itemCount > 0) return
+  event.preventDefault()
+  status.value = 'Panier vidé.'
+  focusCart()
 }
 </script>
 
 <template>
-  <div>
-    <p v-if="pending" class="text-muted-foreground">Chargement du panier...</p>
+  <div ref="root" role="group" tabindex="-1" aria-label="Contenu du panier">
+    <p role="status" class="sr-only">{{ status }}</p>
+
+    <p v-if="pending && lines.length < cart.items.length" class="text-muted-foreground">Chargement du panier...</p>
 
     <div v-else-if="lines.length === 0" class="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
       <ShoppingCart class="size-10" />
@@ -94,7 +123,7 @@ function remove(productId: number) {
                   size="icon"
                   variant="outline"
                   :disabled="line.quantity <= 1"
-                  aria-label="Diminuer la quantité"
+                  :aria-label="`Diminuer la quantité de ${line.product.title}`"
                   @click="updateQuantity(line.productId, line.quantity - 1, line.product.stock)"
                 >
                   <Minus class="size-4" />
@@ -106,12 +135,14 @@ function remove(productId: number) {
                   min="1"
                   :max="line.product.stock"
                   :aria-label="`Quantité pour ${line.product.title}`"
-                  @update:model-value="(v) => updateQuantity(line.productId, Number(v), line.product.stock)"
+                  :aria-invalid="errors.has(line.productId)"
+                  :aria-describedby="errors.has(line.productId) ? `${errorIdPrefix}-${line.productId}` : undefined"
+                  @update:model-value="(v) => typeQuantity(line.productId, v, line.product.stock)"
                 />
                 <Button
                   size="icon"
                   variant="outline"
-                  aria-label="Augmenter la quantité"
+                  :aria-label="`Augmenter la quantité de ${line.product.title}`"
                   @click="updateQuantity(line.productId, line.quantity + 1, line.product.stock)"
                 >
                   <Plus class="size-4" />
@@ -120,7 +151,7 @@ function remove(productId: number) {
 
               <p class="w-24 text-right font-medium">{{ formatPrice(line.product.price * line.quantity) }}</p>
 
-              <Button size="icon" variant="ghost" aria-label="Retirer du panier" @click="remove(line.productId)">
+              <Button size="icon" variant="ghost" :aria-label="`Retirer ${line.product.title} du panier`" @click="remove(line.productId, line.product.title)">
                 <Trash2 class="size-4" />
               </Button>
             </div>
@@ -140,12 +171,16 @@ function remove(productId: number) {
           </div>
 
           <ul v-if="lineDiscounts(line.productId).length > 0" class="flex flex-col gap-0.5">
-            <li v-for="discount in lineDiscounts(line.productId)" :key="discount.label" class="text-xs text-green-600">
+            <li v-for="discount in lineDiscounts(line.productId)" :key="discount.label" class="text-xs text-green-700 dark:text-green-400">
               {{ discount.label }} : −{{ formatPriceCents(discount.amountCents) }}
             </li>
           </ul>
 
-          <p v-if="errors.get(line.productId)" class="text-sm text-destructive">{{ errors.get(line.productId) }}</p>
+          <div role="alert">
+            <p v-if="errors.has(line.productId)" :id="`${errorIdPrefix}-${line.productId}`" class="text-sm text-destructive">
+              {{ errors.get(line.productId) }}
+            </p>
+          </div>
         </li>
       </ul>
 
@@ -157,7 +192,7 @@ function remove(productId: number) {
           <AlertDialogTrigger as-child>
             <Button variant="ghost">Vider le panier</Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent @close-auto-focus="restoreFocusAfterDialog">
             <AlertDialogHeader>
               <AlertDialogTitle>Vider le panier ?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -173,9 +208,9 @@ function remove(productId: number) {
 
         <div class="flex w-full flex-col gap-4" :class="props.layout === 'page' ? 'md:max-w-sm' : ''">
           <form class="flex flex-col gap-1.5" @submit.prevent="applyPromoCode">
-            <label for="promo-code" class="text-sm font-medium">Code promo</label>
+            <label :for="promoFieldId" class="text-sm font-medium">Code promo</label>
             <div class="flex gap-2">
-              <Input id="promo-code" v-model="promoInput" placeholder="TROYES10" autocomplete="off" />
+              <Input :id="promoFieldId" v-model="promoInput" placeholder="TROYES10" autocomplete="off" />
               <Button type="submit" variant="outline">Appliquer</Button>
             </div>
           </form>

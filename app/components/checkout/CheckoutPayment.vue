@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { orderSchema, PAYMENT_METHODS, paymentMethodSchema, type PlacedOrder } from '#shared/checkout'
+import FormErrorSummary from '@/components/FormErrorSummary.vue'
+import LiveAlert from '@/components/LiveAlert.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { formatPriceCents } from '@/utils/formatPrice'
@@ -17,6 +19,10 @@ const isCartLoaded = computed(() => !linesPending.value && lines.value.length ==
 const hasUnavailableLine = computed(() => isCartLoaded.value && lines.value.some(line => line.status !== 'ok'))
 
 const paymentError = ref('')
+const summaryErrors = computed(() => paymentError.value
+  ? [{ fieldId: `payment-${PAYMENT_METHODS[0].value}`, message: paymentError.value }]
+  : [])
+const errorSummary = useTemplateRef('errorSummary')
 const orderError = ref('')
 
 async function submit() {
@@ -26,7 +32,7 @@ async function submit() {
   const payment = paymentMethodSchema.safeParse(checkout.paymentMethod)
   paymentError.value = payment.error?.issues[0]?.message ?? ''
   if (!payment.success) {
-    document.getElementById(`payment-${PAYMENT_METHODS[0].value}`)?.focus()
+    await errorSummary.value?.focus()
     return
   }
 
@@ -53,9 +59,11 @@ async function submit() {
 
 <template>
   <form class="grid gap-8 md:grid-cols-2" novalidate @submit.prevent="submit">
+    <FormErrorSummary ref="errorSummary" :errors="summaryErrors" class="md:col-span-2" />
+
     <div class="flex flex-col gap-6">
       <section class="flex flex-col gap-2">
-        <h3 class="font-medium">Livraison</h3>
+        <h2 class="font-medium">Livraison</h2>
         <p class="flex justify-between rounded-lg border p-4 text-sm">
           <span>Livraison standard</span>
           <span v-if="isCartLoaded">
@@ -64,8 +72,15 @@ async function submit() {
         </p>
       </section>
 
-      <fieldset class="flex flex-col gap-2" :aria-describedby="paymentError ? 'payment-error' : 'payment-hint'">
-        <legend class="mb-2 font-medium">Paiement</legend>
+      <fieldset
+        role="radiogroup"
+        class="flex flex-col gap-2"
+        aria-labelledby="payment-legend"
+        aria-required="true"
+        :aria-invalid="Boolean(paymentError)"
+        :aria-describedby="paymentError ? 'payment-hint payment-error' : 'payment-hint'"
+      >
+        <legend id="payment-legend" class="mb-2 font-medium">Paiement (obligatoire)</legend>
         <p id="payment-hint" class="text-sm text-muted-foreground">
           Paiement fictif : aucun numéro n'est demandé et aucun montant n'est débité.
         </p>
@@ -91,7 +106,7 @@ async function submit() {
     </div>
 
     <section class="flex flex-col gap-4">
-      <h3 class="font-medium">Récapitulatif</h3>
+      <h2 class="font-medium">Récapitulatif</h2>
       <p v-if="!isCartLoaded" class="text-sm text-muted-foreground">Chargement du récapitulatif...</p>
       <template v-else>
         <ul class="flex flex-col gap-2 text-sm">
@@ -112,14 +127,18 @@ async function submit() {
           </p>
         </AlertDescription>
       </Alert>
-      <Alert v-if="orderError" variant="destructive">
-        <AlertDescription>{{ orderError }}</AlertDescription>
-      </Alert>
+      <LiveAlert :message="orderError" />
     </section>
 
     <div class="flex justify-between gap-4 md:col-span-2">
       <Button type="button" variant="outline" @click="emit('back')">Retour</Button>
-      <Button type="submit" :disabled="orderPending || !isCartLoaded || hasUnavailableLine">
+      <!-- aria-disabled while sending: a disabled button would lose the focus. -->
+      <Button
+        type="submit"
+        :disabled="!isCartLoaded || hasUnavailableLine"
+        :aria-disabled="orderPending"
+        class="aria-disabled:opacity-50"
+      >
         {{ orderPending ? 'Envoi...' : 'Confirmer la commande' }}
       </Button>
     </div>

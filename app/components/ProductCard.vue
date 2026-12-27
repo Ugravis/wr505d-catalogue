@@ -14,7 +14,7 @@ const route = useRoute()
 </script>
 
 <template>
-  <Card class="relative flex h-full flex-col overflow-hidden py-0">
+  <Card class="relative flex h-full flex-col overflow-hidden py-0 has-[[data-slot=card-title]_a:focus-visible]:outline-2 has-[[data-slot=card-title]_a:focus-visible]:outline-offset-2 has-[[data-slot=card-title]_a:focus-visible]:outline-foreground">
     <div class="aspect-square w-full overflow-hidden bg-muted">
       <img
         :src="product.thumbnail"
@@ -24,7 +24,7 @@ const route = useRoute()
       >
     </div>
     <CardHeader class="pt-4">
-      <CardTitle class="line-clamp-2 text-base">
+      <CardTitle as="h2" class="line-clamp-2 text-base">
         <NuxtLink :to="{ path: `/produits/${product.id}`, query: route.query }" class="after:absolute after:inset-0">{{ product.title }}</NuxtLink>
       </CardTitle>
     </CardHeader>
