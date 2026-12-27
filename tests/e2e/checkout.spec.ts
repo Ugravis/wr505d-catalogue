@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { AccountCart } from '../../shared/cart'
 import { emptyContact } from '../../shared/checkout'
+import { gotoHydrated } from './helpers'
 
 const PRODUCT_A = { id: 1, title: 'Essence Mascara Lash Princess' }
 const PRODUCT_B = { id: 2, title: 'Eyeshadow Palette with Mirror' }
@@ -12,15 +13,13 @@ const ACCOUNT_CART: AccountCart = {
   stockById: { [PRODUCT_A.id]: 50, [PRODUCT_C.id]: 50 }
 }
 
-/** The server-rendered page ignores clicks and typing until it is hydrated. */
-async function gotoHydrated(page: Page, path: string) {
-  await page.goto(path)
-  await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
-}
-
 async function addFromCatalogue(page: Page, title: string, quantity: number) {
   await gotoHydrated(page, '/produits')
-  await page.getByRole('searchbox', { name: 'Rechercher un produit' }).fill(title)
+  const search = page.getByRole('combobox', { name: 'Rechercher un produit' })
+  await search.fill(title)
+  // The suggestions cover the first results.
+  await expect(page.getByRole('option', { name: title })).toBeVisible()
+  await search.press('Escape')
   await page.getByRole('heading', { name: title }).getByRole('link').click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await page.getByLabel('Quantité', { exact: true }).fill(String(quantity))
