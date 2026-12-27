@@ -23,7 +23,7 @@ const forwarded = useForwardProps(delegatedProps)
   <PaginationPrev
     data-slot="pagination-previous"
     aria-label="Page précédente"
-    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5 sm:pr-2.5', props.class)"
+    :class="cn(buttonVariants({ variant: 'secondary', size }), 'gap-1 max-sm:size-9 max-sm:px-0 has-[>svg]:max-sm:px-0', props.class)"
     v-bind="forwarded"
   >
     <slot>

@@ -6,7 +6,11 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@pinia/nuxt', '@nuxt/eslint', '@nuxt/test-utils', 'shadcn-nuxt'],
-  css: ['~/assets/css/tailwind.css'],
+  css: [
+    '@fontsource-variable/bricolage-grotesque/opsz.css',
+    '@fontsource-variable/figtree/wght.css',
+    '~/assets/css/tailwind.css'
+  ],
   runtimeConfig: {
     // NUXT_DEMO_REVIEWS=true serves tests/fixtures/reviews.json on every product page.
     demoReviews: false
