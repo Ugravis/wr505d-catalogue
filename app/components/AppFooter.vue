@@ -17,6 +17,7 @@ const year = new Date().getFullYear()
       <div class="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
         <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Liens du pied de page">
           <NuxtLink to="/produits" class="underline underline-offset-4 hover:no-underline">Produits</NuxtLink>
+          <NuxtLink to="/favoris" class="underline underline-offset-4 hover:no-underline">Favoris</NuxtLink>
           <NuxtLink to="/panier" class="underline underline-offset-4 hover:no-underline">Panier</NuxtLink>
           <NuxtLink to="/compte" class="underline underline-offset-4 hover:no-underline">Mon compte</NuxtLink>
         </nav>

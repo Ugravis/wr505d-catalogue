@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import CompareToggle from '@/components/CompareToggle.vue'
+import FavoriteToggle from '@/components/FavoriteToggle.vue'
 import ProductPromoBadges from '@/components/ProductPromoBadges.vue'
 import ProductRating from '@/components/ProductRating.vue'
 import ProductStock from '@/components/ProductStock.vue'
 import { getCategoryToneClass } from '@/utils/categoryTone'
 import { formatPrice } from '@/utils/formatPrice'
+import { omitReviewParams } from '@/utils/reviews'
 import { getStockStatus } from '#shared/stock'
 import type { DummyJsonProduct } from '#types/dummyjson'
 
@@ -28,17 +30,18 @@ const stockStatus = computed(() => getStockStatus(props.product.stock))
         class="mx-auto aspect-square w-full max-w-58 object-contain"
         :class="{ 'opacity-45': stockStatus.kind === 'out' }"
       >
-      <div class="absolute inset-x-2 top-2 flex flex-wrap gap-1 md:inset-x-3.5 md:top-3.5">
+      <div class="absolute top-2 right-14 left-2 flex flex-wrap gap-1 md:top-3.5 md:right-16 md:left-3.5">
         <ProductStock v-if="stockStatus.kind !== 'in'" :stock="product.stock" />
         <ProductPromoBadges :product="product" />
       </div>
-      <!-- Above the card-wide link overlay so the toggle stays clickable. -->
+      <!-- Above the card-wide link overlay so the toggles stay clickable. -->
+      <FavoriteToggle :product-id="product.id" :product-title="product.title" class="absolute top-1.5 right-1.5 z-10 md:top-3 md:right-3" />
       <CompareToggle :product-id="product.id" :product-title="product.title" icon-only class="absolute right-1.5 bottom-1.5 z-10 md:right-3 md:bottom-3" />
     </div>
     <div class="flex flex-1 flex-col gap-0.5 px-1 md:px-1.5">
       <div class="flex justify-between gap-3">
         <h2 class="line-clamp-2 font-sans text-[0.9375rem] leading-snug font-semibold tracking-normal md:text-[1.0625rem]">
-          <NuxtLink :to="{ path: `/produits/${product.id}`, query: route.query }" class="outline-none after:absolute after:inset-0">{{ product.title }}</NuxtLink>
+          <NuxtLink :to="{ path: `/produits/${product.id}`, query: omitReviewParams(route.query) }" class="outline-none after:absolute after:inset-0">{{ product.title }}</NuxtLink>
         </h2>
         <ProductRating :rating="product.rating" class="max-md:hidden" />
       </div>
