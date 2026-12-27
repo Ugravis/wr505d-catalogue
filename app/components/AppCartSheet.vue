@@ -38,6 +38,9 @@ const open = ref(false)
       </div>
 
       <div class="mt-auto flex flex-col gap-2 border-t p-4">
+        <Button v-if="cart.itemCount > 0" as-child @click="open = false">
+          <NuxtLink to="/commande">Commander</NuxtLink>
+        </Button>
         <Button as-child variant="outline" @click="open = false">
           <NuxtLink to="/panier">
             <Maximize2 class="size-4" />

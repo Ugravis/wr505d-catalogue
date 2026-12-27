@@ -10,9 +10,13 @@ useSeoMeta({
 })
 
 const auth = useAuthStore()
+const checkout = useCheckoutStore()
+const { dismiss } = useCartNotice()
 
 async function logout() {
   await auth.logout()
+  checkout.reset()
+  dismiss()
   await navigateTo('/')
 }
 </script>

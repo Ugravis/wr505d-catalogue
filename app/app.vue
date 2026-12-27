@@ -13,6 +13,7 @@ useHead({
     <NuxtRouteAnnouncer />
     <AppAnnouncementBar />
     <AppHeader />
+    <CartNotice />
     <main class="flex-1">
       <NuxtPage />
     </main>

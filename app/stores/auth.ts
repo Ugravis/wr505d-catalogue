@@ -56,9 +56,14 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(): Promise<void> {
     await $fetch<unknown>('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    expireSession()
+  }
+
+  /** Drops the local session, once the server has rejected or closed it. */
+  function expireSession(): void {
     user.value = null
     status.value = 'unauthenticated'
   }
 
-  return { user, status, fetchMe, login, logout }
+  return { user, status, fetchMe, login, logout, expireSession }
 })
