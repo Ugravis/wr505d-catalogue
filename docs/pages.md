@@ -1,6 +1,7 @@
 - Produits (pagination, recherche)
   - [id] (fiche produit)
 - Comparer (comparateur de produits, ?ids=3,17,42)
+- Favoris
 - Panier
 - Commande (tunnel, ?etape=panier|connexion|coordonnees|paiement|confirmation)
 - Connexion

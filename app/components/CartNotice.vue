@@ -12,12 +12,12 @@ function close() {
 </script>
 
 <template>
-  <div :class="message ? 'border-b bg-accent text-accent-foreground' : ''">
-    <div class="mx-auto flex max-w-4xl items-center gap-3 px-4">
+  <div :class="message ? 'light-surface mb-4 bg-mint' : ''">
+    <div class="mx-auto flex max-w-[85rem] items-center gap-3 px-4 md:px-10">
       <!-- Always rendered: a live region must exist before its content changes to be announced. -->
       <div role="status" class="flex-1">
-        <p v-if="message" class="flex items-center gap-2 py-2 text-sm">
-          <ShoppingCart class="size-4 shrink-0" aria-hidden="true" />
+        <p v-if="message" class="flex items-center gap-2 py-3 font-semibold">
+          <ShoppingCart class="size-5 shrink-0" aria-hidden="true" />
           {{ message }}
         </p>
       </div>

@@ -28,9 +28,9 @@ defineExpose({ focus })
     role="group"
     tabindex="-1"
     :aria-labelledby="titleId"
-    class="rounded-lg border border-destructive p-4 text-sm"
+    class="rounded-3xl border-[1.5px] border-destructive bg-background p-5"
   >
-    <p :id="titleId" class="font-medium">
+    <p :id="titleId" class="font-bold">
       {{ errors.length > 1 ? `${errors.length} erreurs à corriger` : '1 erreur à corriger' }}
     </p>
     <ul class="mt-2 list-disc pl-5 text-destructive">

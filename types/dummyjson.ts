@@ -52,7 +52,7 @@ export interface DummyJsonProduct {
 export type DummyJsonRawProduct = Omit<DummyJsonProduct, 'reviews'> & { reviews?: DummyJsonProductReview[] }
 
 /** Light projection of a product, enough for a thumbnail link (BFF `/api/products/summaries`). */
-export type DummyJsonProductSummary = Pick<DummyJsonProduct, 'id' | 'title' | 'price' | 'thumbnail'>
+export type DummyJsonProductSummary = Pick<DummyJsonProduct, 'id' | 'title' | 'price' | 'thumbnail' | 'category'>
 
 export interface DummyJsonProductListResponse {
   products: DummyJsonRawProduct[]

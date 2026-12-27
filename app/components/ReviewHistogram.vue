@@ -11,10 +11,10 @@ const emit = defineEmits<{
 }>()
 
 // Units of the viewBox, not pixels: the SVG scales with its container.
-const WIDTH = 400
-const ROW_HEIGHT = 34
-const BAR_X = 48
-const BAR_WIDTH = 240
+const WIDTH = 340
+const ROW_HEIGHT = 44
+const BAR_X = 36
+const BAR_WIDTH = 210
 const BAR_HEIGHT = 14
 const HEIGHT = ROW_HEIGHT * REVIEW_RATINGS.length
 
@@ -38,7 +38,7 @@ const bars = computed(() => REVIEW_RATINGS.map((rating, index) => {
 </script>
 
 <template>
-  <div class="relative w-full max-w-md">
+  <div class="relative w-full max-w-lg">
     <svg
       :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
       class="block h-auto w-full"
@@ -49,18 +49,18 @@ const bars = computed(() => REVIEW_RATINGS.map((rating, index) => {
       <title :id="titleId">Répartition des notes</title>
       <desc :id="descId">{{ bars.map(bar => bar.description).join(' ; ') }}</desc>
       <g v-for="bar in bars" :key="bar.rating">
-        <text x="10" :y="bar.centerY" dominant-baseline="central" font-size="14" class="fill-foreground">{{ bar.rating }}★</text>
-        <rect :x="BAR_X" :y="bar.centerY - BAR_HEIGHT / 2" :width="BAR_WIDTH" :height="BAR_HEIGHT" rx="3" class="fill-muted" />
+        <text x="4" :y="bar.centerY" dominant-baseline="central" font-size="14" font-weight="600" class="fill-foreground">{{ bar.rating }}★</text>
+        <rect :x="BAR_X" :y="bar.centerY - BAR_HEIGHT / 2" :width="BAR_WIDTH" :height="BAR_HEIGHT" rx="7" class="fill-background" />
         <rect
           :x="BAR_X"
           :y="bar.centerY - BAR_HEIGHT / 2"
           :width="bar.width"
           :height="BAR_HEIGHT"
-          rx="3"
+          rx="7"
           class="fill-primary"
           :opacity="bar.isDimmed ? 0.4 : 1"
         />
-        <text :x="BAR_X + BAR_WIDTH + 12" :y="bar.centerY" dominant-baseline="central" font-size="14" class="fill-foreground">
+        <text :x="BAR_X + BAR_WIDTH + 12" :y="bar.centerY" dominant-baseline="central" font-size="14" font-weight="600" class="fill-foreground">
           {{ bar.count }} ({{ bar.percent }} %)
         </text>
       </g>
@@ -72,7 +72,7 @@ const bars = computed(() => REVIEW_RATINGS.map((rating, index) => {
         v-for="bar in bars"
         :key="bar.rating"
         type="button"
-        class="cursor-pointer rounded-md border-2 border-transparent outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-foreground aria-pressed:border-primary"
+        class="cursor-pointer rounded-xl border-2 border-transparent outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-foreground aria-pressed:border-primary"
         :aria-pressed="bar.isSelected"
         :aria-label="bar.description"
         @click="emit('toggle', bar.rating)"

@@ -27,6 +27,8 @@
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/figtree": "^6.0.0",
     "@lucide/vue": "^1.55.0",
     "@nuxt/eslint": "^1.17.0",
     "@pinia/nuxt": "^1.0.2",
@@ -45,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/test-utils": "^4.3.2",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.3",

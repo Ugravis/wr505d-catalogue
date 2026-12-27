@@ -1,17 +1,19 @@
 <script setup lang="ts">
+import { ArrowLeft } from '@lucide/vue'
 import { getContactErrors, type CheckoutContact } from '#shared/checkout'
 import FormErrorSummary from '@/components/FormErrorSummary.vue'
+import MobileActionBar from '@/components/MobileActionBar.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 const emit = defineEmits<{ back: [], next: [] }>()
 
-const FIELDS: { name: keyof CheckoutContact, label: string, autocomplete: string, type?: string, inputmode?: 'numeric' }[] = [
-  { name: 'fullName', label: 'Nom', autocomplete: 'name' },
-  { name: 'address', label: 'Adresse', autocomplete: 'street-address' },
+const FIELDS: { name: keyof CheckoutContact, label: string, autocomplete: string, type?: string, inputmode?: 'numeric', isWide?: boolean }[] = [
+  { name: 'fullName', label: 'Nom', autocomplete: 'name', isWide: true },
+  { name: 'address', label: 'Adresse', autocomplete: 'street-address', isWide: true },
   { name: 'postalCode', label: 'Code postal', autocomplete: 'postal-code', inputmode: 'numeric' },
   { name: 'city', label: 'Ville', autocomplete: 'address-level2' },
-  { name: 'phone', label: 'Téléphone', autocomplete: 'tel', type: 'tel' }
+  { name: 'phone', label: 'Téléphone', autocomplete: 'tel', type: 'tel', isWide: true }
 ]
 
 const auth = useAuthStore()
@@ -50,11 +52,11 @@ async function submit() {
 </script>
 
 <template>
-  <form class="flex max-w-lg flex-col gap-4" novalidate @submit.prevent="submit">
-    <FormErrorSummary ref="summary" :errors="summaryErrors" />
+  <form class="grid max-w-3xl gap-x-4 gap-y-4.5 sm:grid-cols-2" novalidate @submit.prevent="submit">
+    <FormErrorSummary ref="summary" :errors="summaryErrors" class="sm:col-span-2" />
 
-    <div v-for="field in FIELDS" :key="field.name" class="flex flex-col gap-1.5">
-      <label :for="`contact-${field.name}`" class="text-sm font-medium">{{ field.label }} (obligatoire)</label>
+    <div v-for="field in FIELDS" :key="field.name" class="flex flex-col gap-1.5" :class="{ 'sm:col-span-2': field.isWide }">
+      <label :for="`contact-${field.name}`" class="font-semibold">{{ field.label }} (obligatoire)</label>
       <Input
         :id="`contact-${field.name}`"
         :model-value="checkout.contact[field.name]"
@@ -67,14 +69,17 @@ async function submit() {
         aria-required="true"
         @update:model-value="value => checkout.contact[field.name] = String(value)"
       />
-      <p v-if="errors[field.name]" :id="`contact-${field.name}-error`" class="text-sm text-destructive">
+      <p v-if="errors[field.name]" :id="`contact-${field.name}-error`" class="font-semibold text-destructive">
         {{ errors[field.name] }}
       </p>
     </div>
 
-    <div class="mt-2 flex justify-between gap-4">
-      <Button type="button" variant="outline" @click="emit('back')">Retour</Button>
-      <Button type="submit">Continuer</Button>
-    </div>
+    <MobileActionBar class="sm:col-span-2 md:mt-3 md:justify-between">
+      <Button type="button" variant="outline" class="max-md:size-12 max-md:px-0" @click="emit('back')">
+        <ArrowLeft class="size-5" aria-hidden="true" />
+        <span class="max-md:sr-only">Retour</span>
+      </Button>
+      <Button type="submit" class="max-md:flex-1">Continuer</Button>
+    </MobileActionBar>
   </form>
 </template>
