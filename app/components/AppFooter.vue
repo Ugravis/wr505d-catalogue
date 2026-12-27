@@ -3,6 +3,12 @@ import AccessibilitySettings from '@/components/AccessibilitySettings.vue'
 import AppLogo from '@/components/AppLogo.vue'
 
 const year = new Date().getFullYear()
+const { appVersion } = useRuntimeConfig().public
+
+const team: { name: string, linkedin: string }[] = [
+  { name: 'Ulysse Pennetier', linkedin: 'https://www.linkedin.com/in/ulysse-pennetier/' },
+  { name: 'Valentin Babic', linkedin: 'https://www.linkedin.com/in/valentin-babic/' }
+]
 </script>
 
 <template>
@@ -26,6 +32,22 @@ const year = new Date().getFullYear()
           <button type="button" class="cursor-pointer underline underline-offset-4 hover:no-underline">Accessibilité</button>
         </AccessibilitySettings>
       </div>
+    </div>
+
+    <div class="mx-auto flex max-w-[85rem] flex-col gap-2 border-t border-foreground/15 px-4 py-6 text-sm md:flex-row md:flex-wrap md:justify-between md:px-10">
+      <p>Dans le cadre du cours WR505D (développement front-end avancé) à l'IUT de Troyes</p>
+      <p>
+        Équipe :
+        <template v-for="(member, index) in team" :key="member.name">
+          <template v-if="index"> et </template>
+          <a v-if="member.linkedin" :href="member.linkedin" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:no-underline">{{ member.name }}<span class="sr-only"> (LinkedIn, nouvel onglet)</span></a>
+          <span v-else>{{ member.name }}</span>
+        </template>
+      </p>
+      <p class="flex gap-x-4">
+        <a href="https://github.com/Ugravis/wr505d-catalogue" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:no-underline">GitHub<span class="sr-only"> (nouvel onglet)</span></a>
+        <span>Version {{ appVersion }}</span>
+      </p>
     </div>
   </footer>
 </template>
