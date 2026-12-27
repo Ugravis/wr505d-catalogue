@@ -36,6 +36,13 @@ $env:NUXT_DEMO_REVIEWS='true'; npm run dev    # PowerShell
 - Pourcentages de l'histogramme : méthode du plus fort reste. Chaque part est arrondie à l'entier inférieur, puis les points manquants vont aux plus grands restes (à égalité, à la meilleure note) : le total fait toujours 100 %.
 - RGPD : l'e-mail des auteurs est retiré par le BFF (`server/utils/reviews.ts`), il n'est présent ni dans l'API, ni dans le HTML.
 
+### Tunnel de commande
+
+- `/commande?etape=…` : une étape dont les prérequis manquent renvoie à la plus proche accessible.
+- La saisie est gardée dans `sessionStorage` (jamais dans un cookie), effacée après la commande et à la déconnexion. Les coordonnées sont validées par le BFF, mais pas transmises à DummyJSON.
+- Le paiement est fictif : aucun numéro n'est demandé.
+- Le panier du compte est fusionné à **chaque** connexion. DummyJSON ne persiste rien : `GET /carts/user/{id}` renvoie toujours le même panier, même après une commande, et `POST /carts/add` toujours le même numéro.
+
 ## Build & prévisualisation
 
 ```bash
