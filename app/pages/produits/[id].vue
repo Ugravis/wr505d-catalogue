@@ -134,8 +134,11 @@ useSeoMeta({
 
           <CompareToggle :product-id="product.id" :product-title="product.title" class="w-fit" />
 
-          <p v-if="addToCartError" class="text-sm text-destructive">{{ addToCartError }}</p>
-          <p v-else-if="addedToCart" class="text-sm text-muted-foreground">Ajouté au panier.</p>
+          <!-- Always rendered: a live region must exist before its content changes to be announced. -->
+          <div role="status">
+            <p v-if="addToCartError" class="text-sm text-destructive">{{ addToCartError }}</p>
+            <p v-else-if="addedToCart" class="text-sm text-muted-foreground">Ajouté au panier.</p>
+          </div>
         </div>
 
         <ul class="mt-2 flex flex-col gap-3 rounded-lg border p-4 text-sm">

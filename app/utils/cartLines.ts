@@ -13,3 +13,9 @@ export function toPromoLines(lines: CartItemLine[]): CartLine[] {
     }]
   })
 }
+
+/** Accessible name of the cart buttons, which only show an icon and a count. */
+export function getCartLabel(itemCount: number): string {
+  if (itemCount === 0) return 'Voir le panier'
+  return `Voir le panier, ${itemCount} article${itemCount > 1 ? 's' : ''}`
+}

@@ -27,7 +27,7 @@ async function logout() {
       <CardHeader class="flex flex-row items-center gap-4">
         <img :src="auth.user.image" :alt="auth.user.username" class="size-16 rounded-full">
         <div>
-          <CardTitle>{{ auth.user.firstName }} {{ auth.user.lastName }}</CardTitle>
+          <CardTitle as="h1">{{ auth.user.firstName }} {{ auth.user.lastName }}</CardTitle>
           <p class="text-sm text-muted-foreground">{{ auth.user.email }}</p>
         </div>
       </CardHeader>

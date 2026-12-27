@@ -3,9 +3,11 @@ import { Flower, Moon, ShoppingCart, Sun, User } from '@lucide/vue'
 import AppCartSheet from '@/components/AppCartSheet.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { getCartLabel } from '@/utils/cartLines'
 
 const cart = useCartStore()
 const auth = useAuthStore()
+const cartLabel = computed(() => getCartLabel(cart.itemCount))
 const { theme, toggle: toggleTheme } = useColorMode()
 </script>
 
@@ -26,7 +28,7 @@ const { theme, toggle: toggleTheme } = useColorMode()
         <NuxtLink
           to="/panier"
           class="relative inline-flex size-10 items-center justify-center rounded-md hover:bg-accent md:hidden"
-          aria-label="Voir le panier"
+          :aria-label="cartLabel"
         >
           <ShoppingCart class="size-5" />
           <Badge
