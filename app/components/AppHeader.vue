@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Accessibility, Heart, Moon, Sun, User } from '@lucide/vue'
+import { Heart, Moon, Settings, Sun, User } from '@lucide/vue'
 import AccessibilitySettings from '@/components/AccessibilitySettings.vue'
 import AppCartSheet from '@/components/AppCartSheet.vue'
 import AppLogo from '@/components/AppLogo.vue'
@@ -20,7 +20,7 @@ const preferences = usePreferencesStore()
       <div class="ml-auto flex flex-wrap items-center justify-end md:gap-2">
         <AccessibilitySettings>
           <Button type="button" variant="ghost" size="icon" aria-label="Accessibilité">
-            <Accessibility class="size-5.5" />
+            <Settings class="size-5.5" />
           </Button>
         </AccessibilitySettings>
 
