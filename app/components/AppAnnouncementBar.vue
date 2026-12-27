@@ -20,7 +20,7 @@ function close() {
 </script>
 
 <template>
-  <div v-if="!dismissed" class="relative bg-[#35113b] [--focus-ring:#fff] px-12 py-2 text-center text-[0.9375rem] font-semibold text-white">
+  <section v-if="!dismissed" aria-label="Annonce" class="relative bg-[#35113b] [--focus-ring:#fff] px-12 py-2 text-center text-[0.9375rem] font-semibold text-white">
     <p>Livraison offerte dès {{ thresholdEuros }} € d'achat</p>
 
     <Button
@@ -32,5 +32,5 @@ function close() {
     >
       <X class="size-4" />
     </Button>
-  </div>
+  </section>
 </template>
