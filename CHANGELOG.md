@@ -2,6 +2,24 @@
 
 Toutes les évolutions notables de ce projet sont documentées dans ce fichier.
 
+## [0.3.0] - 2026-12-27
+
+### Ajouts
+
+- Avis clients sur les fiches produit, avec histogramme SVG cliquable ; les e-mails des auteurs sont retirés côté serveur.
+- Tunnel de commande `/commande` et fusion du panier du compte avec le panier invité à la connexion (#38).
+- Accessibilité : lien d'évitement, focus visible, noms accessibles, gestion du focus et des erreurs dans le panier et le tunnel, rapport d'accessibilité (#40).
+- Design « Pétale » : nouveau thème, navigation avec barre d'onglets mobile, panneau de filtres mobile et page d'erreur dédiée.
+- Réglages d'affichage et thème suivant le système.
+- Favoris persistés par cookie, suggestions de recherche et produits de la même catégorie.
+- Référencement : URL canoniques, données structurées, sitemap et images de partage.
+- Prix en euros et libellés produits en français.
+
+### Qualité
+
+- Couverture de 90 % imposée sur le moteur de promotions, parcours Playwright (commande invité, mobile, recherche, SEO, axe) (#41).
+- Seuil Lighthouse d'accessibilité de 95 bloquant en CI.
+
 ## [0.2.0] - 2026-12-16
 
 ### Ajouts
