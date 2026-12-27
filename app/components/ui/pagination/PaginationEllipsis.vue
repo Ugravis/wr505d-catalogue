@@ -15,11 +15,11 @@ const delegatedProps = reactiveOmit(props, "class")
   <PaginationEllipsis
     data-slot="pagination-ellipsis"
     v-bind="delegatedProps"
-    :class="cn('flex size-9 items-center justify-center', props.class)"
+    :class="cn('flex size-11 max-sm:size-6 items-center justify-center', props.class)"
   >
     <slot>
       <MoreHorizontal class="size-4" />
-      <span class="sr-only">More pages</span>
+      <span class="sr-only">Autres pages</span>
     </slot>
   </PaginationEllipsis>
 </template>

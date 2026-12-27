@@ -24,9 +24,10 @@ const delegatedProps = reactiveOmit(props, "class", "size", "isActive")
     v-bind="delegatedProps"
     :class="cn(
       buttonVariants({
-        variant: isActive ? 'outline' : 'ghost',
+        variant: isActive ? 'default' : 'ghost',
         size,
       }),
+      'max-sm:size-9',
       props.class)"
   >
     <slot />

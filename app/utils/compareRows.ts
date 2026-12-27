@@ -1,5 +1,6 @@
 import type { DummyJsonProduct } from '#types/dummyjson'
 import { formatPrice } from './formatPrice'
+import { getAvailabilityLabel, getCategoryLabel, getShippingLabel, getWarrantyLabel } from './productLabels'
 
 type BestRule = { prefer: 'min' | 'max', value: (product: DummyJsonProduct) => number, label: string }
 
@@ -48,7 +49,7 @@ export const COMPARE_ROWS: CompareRowDefinition[] = [
     display: product => `${formatNumber(product.rating)} / 5`,
     best: { prefer: 'max', value: product => product.rating, label: 'Meilleure note' }
   },
-  { key: 'availability', label: 'Disponibilité', display: product => product.availabilityStatus },
+  { key: 'availability', label: 'Disponibilité', display: product => getAvailabilityLabel(product.availabilityStatus) },
   {
     key: 'stock',
     label: 'Stock',
@@ -56,15 +57,15 @@ export const COMPARE_ROWS: CompareRowDefinition[] = [
     best: { prefer: 'max', value: product => product.stock, label: 'Stock le plus élevé' }
   },
   { key: 'brand', label: 'Marque', display: product => product.brand ?? '—' },
-  { key: 'category', label: 'Catégorie', display: product => product.category },
+  { key: 'category', label: 'Catégorie', display: product => getCategoryLabel(product.category) },
   { key: 'weight', label: 'Poids', display: product => `${formatNumber(product.weight)} kg` },
   {
     key: 'dimensions',
     label: 'Dimensions (l × h × p)',
     display: ({ dimensions }) => `${formatNumber(dimensions.width)} × ${formatNumber(dimensions.height)} × ${formatNumber(dimensions.depth)} cm`
   },
-  { key: 'warranty', label: 'Garantie', display: product => product.warrantyInformation },
-  { key: 'shipping', label: 'Livraison', display: product => product.shippingInformation }
+  { key: 'warranty', label: 'Garantie', display: product => getWarrantyLabel(product.warrantyInformation) },
+  { key: 'shipping', label: 'Livraison', display: product => getShippingLabel(product.shippingInformation) }
 ]
 
 function bestValue(products: DummyJsonProduct[], rule: BestRule): number | null {

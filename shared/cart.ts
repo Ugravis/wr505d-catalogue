@@ -13,6 +13,12 @@ export interface CartItem {
   quantity: number
 }
 
+/** Cart saved on the account, with the stock DummyJSON carts lack (BFF `/api/cart/account`). */
+export interface AccountCart {
+  items: CartItem[]
+  stockById: Record<number, number>
+}
+
 export type CartActionResult = { success: true } | { success: false, message: string }
 
 export function getCartPayloadSize(items: CartItem[]): number {

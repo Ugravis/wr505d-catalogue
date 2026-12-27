@@ -29,5 +29,12 @@ export function useCartItems() {
     { watch: [() => cart.items], default: () => [] }
   )
 
-  return { lines: data, pending, refresh }
+  // Quantities come from the store, not from the last fetch: the lines stay displayed
+  // (and keep the keyboard focus) while the products are fetched again.
+  const lines = computed(() => cart.items.flatMap((item) => {
+    const line = data.value.find(({ productId }) => productId === item.productId)
+    return line ? [{ ...line, quantity: item.quantity }] : []
+  }))
+
+  return { lines, pending, refresh }
 }

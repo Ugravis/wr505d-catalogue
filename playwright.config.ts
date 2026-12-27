@@ -1,24 +1,37 @@
-import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
-import type { ConfigOptions } from '@nuxt/test-utils/playwright'
 
-export default defineConfig<ConfigOptions>({
-  testDir: './tests',
+const PORT = 4173
+const baseURL = `http://localhost:${PORT}`
+
+/** The tests run against the production build: run `npm run build` first. */
+export default defineConfig({
+  testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    trace: 'on-first-retry',
-    nuxt: {
-      rootDir: fileURLToPath(new URL('.', import.meta.url)),
-    },
+    baseURL,
+    locale: 'fr-FR',
+    trace: 'on-first-retry'
+  },
+  webServer: {
+    command: 'node .output/server/index.mjs',
+    url: `${baseURL}/connexion`,
+    env: { PORT: String(PORT) },
+    reuseExistingServer: false
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      testIgnore: 'mobile.spec.ts',
+      use: { ...devices['Desktop Chrome'] }
     },
-  ],
+    {
+      name: 'mobile',
+      testMatch: ['mobile.spec.ts', 'accessibility.spec.ts'],
+      use: { ...devices['Pixel 7'] }
+    }
+  ]
 })

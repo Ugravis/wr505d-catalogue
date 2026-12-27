@@ -75,6 +75,16 @@ export const useCartStore = defineStore('cart', () => {
     items.value = items.value.filter(item => item.productId !== productId)
   }
 
+  /** Replaces the whole cart, e.g. with the result of a merge. */
+  function replaceItems(nextItems: CartItem[]): CartActionResult {
+    if (!fitsInCookie(nextItems)) {
+      return { success: false, message: 'Panier plein : les articles de votre compte n\'ont pas pu être ajoutés.' }
+    }
+
+    items.value = nextItems
+    return { success: true }
+  }
+
   function clear() {
     items.value = []
   }
@@ -86,6 +96,7 @@ export const useCartStore = defineStore('cart', () => {
     addItem,
     setQuantity,
     removeItem,
+    replaceItems,
     clear,
     promoCode,
     applyPromoCode

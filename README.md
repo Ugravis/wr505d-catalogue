@@ -24,6 +24,34 @@ npm run dev
 
 L'application est servie sur `http://localhost:3000`.
 
+### Avis produits
+
+DummyJSON ne renvoie que quelques avis par produit. Pour une démonstration, `NUXT_DEMO_REVIEWS=true` remplace les avis de chaque fiche par ceux de `tests/fixtures/reviews.json` (60 avis) :
+
+```bash
+NUXT_DEMO_REVIEWS=true npm run dev            # bash
+$env:NUXT_DEMO_REVIEWS='true'; npm run dev    # PowerShell
+```
+
+- Pourcentages de l'histogramme : méthode du plus fort reste. Chaque part est arrondie à l'entier inférieur, puis les points manquants vont aux plus grands restes (à égalité, à la meilleure note) : le total fait toujours 100 %.
+- RGPD : l'e-mail des auteurs est retiré par le BFF (`server/utils/reviews.ts`), il n'est présent ni dans l'API, ni dans le HTML.
+
+### Tunnel de commande
+
+- `/commande?etape=…` : une étape dont les prérequis manquent renvoie à la plus proche accessible.
+- Un invité est redirigé vers `/connexion?redirect=/commande` (étape 2), puis revient au tunnel.
+- La saisie est gardée dans `sessionStorage` (jamais dans un cookie), effacée après la commande et à la déconnexion. Les coordonnées sont validées par le BFF, mais pas transmises à DummyJSON.
+- Le paiement est fictif : aucun numéro n'est demandé.
+- Le panier du compte est fusionné à **chaque** connexion. DummyJSON ne persiste rien : `GET /carts/user/{id}` renvoie toujours le même panier, même après une commande, et `POST /carts/add` toujours le même numéro.
+
+### Référencement
+
+- `NUXT_PUBLIC_SITE_URL` : origine publique du site (ex. `https://champashop.fr`), utilisée pour les URL canoniques, le partage et le sitemap. À définir en production ; par défaut, l'origine de la requête.
+- `/sitemap.xml` et `/robots.txt` sont générés par le serveur. Le sitemap liste le catalogue, les catégories et les fiches produit.
+- URL canonique : seuls la catégorie et la page sont conservés, pas les tris, les prix ni les filtres d'avis.
+- Fiche produit : données structurées `Product` et `BreadcrumbList`.
+- Les libellés DummyJSON issus de listes fermées (catégories, garantie, livraison, disponibilité) sont traduits dans `app/utils/productLabels.ts`. Les descriptions et les avis restent en anglais, balisés `lang="en"`.
+
 ## Build & prévisualisation
 
 ```bash
@@ -38,9 +66,12 @@ npm run lint          # ESLint
 npm run typecheck     # vue-tsc
 npm run test          # Vitest (unitaires + Nuxt)
 npm run test:coverage # Vitest avec couverture
-npm run test:e2e      # Playwright
+npm run test:e2e      # Playwright, sur le build de production (après npm run build)
+npm run lighthouse    # Rapports Lighthouse dans docs/lighthouse (après npm run build)
 npm run check-all     # lint + typecheck + test:coverage
 ```
+
+`test:e2e` et `lighthouse` utilisent le Chromium de Playwright : `npx playwright install chromium`. Compte rendu : [`docs/accessibilite.md`](docs/accessibilite.md).
 
 ## Conventions de contribution
 

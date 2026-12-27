@@ -1,67 +1,37 @@
 <script setup lang="ts">
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import CheckoutStepHeader from '@/components/checkout/CheckoutStepHeader.vue'
+import FlowerShape from '@/components/FlowerShape.vue'
+import { isCheckoutPath } from '@/utils/routes'
 
 useSeoMeta({
   title: 'Connexion',
-  description: 'Connectez-vous à votre compte.'
+  description: 'Connectez-vous à votre compte.',
+  robots: 'noindex'
 })
 
 const route = useRoute()
-const auth = useAuthStore()
+const redirectPath = computed(() => typeof route.query.redirect === 'string' ? route.query.redirect : '/compte')
+/** Guests sent here by the checkout funnel are on its login step. */
+const isCheckoutStep = computed(() => isCheckoutPath(redirectPath.value))
 
-const username = ref('')
-const password = ref('')
-const pending = ref(false)
-const errorMessage = ref('')
+const isFullPageLoad = Boolean(useNuxtApp().isHydrating)
 
-async function submit() {
-  pending.value = true
-  errorMessage.value = ''
-
-  const result = await auth.login(username.value, password.value)
-
-  if (result.success) {
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/compte'
-    await navigateTo(redirect)
-  } else {
-    errorMessage.value = result.message
-  }
-
-  pending.value = false
+// Replaced, so that going back from the next page never shows the login form again.
+async function redirectAfterLogin() {
+  await navigateTo(redirectPath.value, { replace: true })
 }
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-sm flex-col gap-6 px-4 py-16">
-    <Card>
-      <CardHeader>
-        <CardTitle>Connexion</CardTitle>
-        <CardDescription>Compte de démo : emilys / emilyspass</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form class="flex flex-col gap-4" @submit.prevent="submit">
-          <div class="flex flex-col gap-1.5">
-            <label for="username" class="text-sm font-medium">Nom d'utilisateur</label>
-            <Input id="username" v-model="username" autocomplete="username" required />
-          </div>
+  <div class="mx-auto w-full max-w-[85rem] px-4 md:px-10 pt-2">
+    <CheckoutStepHeader v-if="isCheckoutStep" step="connexion" :focus-on-mount="!isFullPageLoad" />
+    <h1 v-else class="text-[2.375rem] leading-[0.95] md:text-[clamp(3rem,5.4vw,4.75rem)]">Connexion</h1>
 
-          <div class="flex flex-col gap-1.5">
-            <label for="password" class="text-sm font-medium">Mot de passe</label>
-            <Input id="password" v-model="password" type="password" autocomplete="current-password" required />
-          </div>
-
-          <Alert v-if="errorMessage" variant="destructive">
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <Button type="submit" :disabled="pending">
-            {{ pending ? 'Connexion...' : 'Se connecter' }}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+    <div class="mt-5 grid gap-10 md:mt-8 md:grid-cols-2 lg:gap-14">
+      <LoginForm class="w-full max-md:max-w-lg md:py-6" @success="redirectAfterLogin" />
+      <div class="light-surface relative min-h-105 overflow-hidden rounded-[2.75rem] bg-petal max-md:hidden" aria-hidden="true">
+        <FlowerShape petals="fill-white" class="absolute top-1/2 left-1/2 size-[120%] -translate-1/2" />
+      </div>
+    </div>
   </div>
 </template>

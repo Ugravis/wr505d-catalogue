@@ -4,48 +4,131 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 1.25rem;
+}
+
+/*
+ * `light-surface` pins the light tokens on pastel surfaces: they keep a light
+ * background in the dark theme, so their content must stay dark.
+ */
+:root,
+.light-surface {
+  --background: #ffffff;
+  --foreground: #35113b;
+  --card: #ffffff;
+  --card-foreground: #35113b;
+  --popover: #ffffff;
+  --popover-foreground: #35113b;
+  --primary: #35113b;
+  --primary-foreground: #ffffff;
+  --secondary: #ffd0df;
+  --secondary-foreground: #35113b;
+  --muted: #f8eff7;
+  --muted-foreground: #6e4f73;
+  --accent: #ffe6ee;
+  --accent-foreground: #35113b;
+  --destructive: #b3180f;
+  --destructive-foreground: #b3180f;
+  --border: #e6d9e8;
+  --input: #8a6f90;
+  --ring: #94799a;
+  --focus-ring: var(--foreground);
+}
+
+:root {
+  --petal: #ffd0df;
+  --butter: #ffe38f;
+  --sky: #cbe4ff;
+  --mint: #c9edd5;
+  --lilac: #e3d7ff;
+  --sun: #ffc21f;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #1e0a22;
+  --foreground: #fdeef4;
+  --card: #2b1231;
+  --card-foreground: #fdeef4;
+  --popover: #2b1231;
+  --popover-foreground: #fdeef4;
+  --primary: #ffd0df;
+  --primary-foreground: #35113b;
+  --secondary: #4d2656;
+  --secondary-foreground: #fdeef4;
+  --muted: #34183b;
+  --muted-foreground: #d0b7d5;
+  --accent: #42204a;
+  --accent-foreground: #fdeef4;
+  --destructive: #ffa198;
+  --destructive-foreground: #ffa198;
+  --border: #4f2f56;
+  --input: #a183a8;
+  --ring: #a183a8;
+  --petal: #f0b3c7;
+  --butter: #ecce7b;
+  --sky: #aacbec;
+  --mint: #a8d6b8;
+  --lilac: #c8b7ef;
+}
+
+/* The pastels are darker in the dark theme, so the muted text on them must be too. */
+.dark .light-surface {
+  --muted-foreground: #52365a;
+}
+
+/* Accessibility settings, see app/utils/preferences.ts. */
+html.high-contrast,
+.high-contrast .light-surface {
+  --foreground: #1a0320;
+  --card-foreground: #1a0320;
+  --popover-foreground: #1a0320;
+  --primary: #1a0320;
+  --secondary-foreground: #1a0320;
+  --muted-foreground: #1a0320;
+  --accent-foreground: #1a0320;
+  --destructive: #8a0f08;
+  --destructive-foreground: #8a0f08;
+  --border: #1a0320;
+  --input: #1a0320;
+}
+
+.dark.high-contrast {
+  --background: #0d0210;
+  --foreground: #ffffff;
+  --card-foreground: #ffffff;
+  --popover-foreground: #ffffff;
+  --primary: #ffe6ee;
+  --secondary-foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --destructive: #ffc4be;
+  --destructive-foreground: #ffc4be;
+  --border: #ffffff;
+  --input: #ffffff;
+}
+
+.text-size-large {
+  font-size: 112.5%;
+}
+
+.text-size-larger {
+  font-size: 125%;
+}
+
+.text-spacing body * {
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.14em !important;
+  line-height: 1.6 !important;
+}
+
+.text-spacing body :is(h1, h2, h3, h1 *, h2 *, h3 *) {
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+}
+
+.underline-links a {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
 }
 
 @theme inline {
@@ -68,10 +151,45 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-petal: var(--petal);
+  --color-butter: var(--butter);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-lilac: var(--lilac);
+  --color-sun: var(--sun);
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --animate-spin-slow: spin-slow 120s linear infinite;
+  --animate-pop: pop 0.45s ease-out;
+  --animate-bloom: bloom 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pop {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.35;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes bloom {
+  from {
+    transform: scale(0);
+  }
 }
 
 @layer base {
@@ -81,4 +199,43 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-extrabold tracking-[-0.03em];
+  }
+  .light-surface {
+    color: var(--foreground);
+  }
+  /* Keeps the focused element clear of the bar fixed at the bottom on mobile. */
+  html {
+    @apply max-md:scroll-pb-32;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  .reduce-motion *,
+  .reduce-motion ::before,
+  .reduce-motion ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Unlayered on purpose, to win over the `outline-none` of the shadcn components:
+ * their translucent ring alone is below the 3:1 contrast required for a focus indicator.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

@@ -8,17 +8,15 @@ const props = defineProps<{
 
 const status = computed(() => getStockStatus(props.stock))
 const label = computed(() => getStockLabel(status.value))
-const VARIANTS = {
-  out: 'destructive',
-  low: 'outline',
-  in: 'secondary'
+const TONES = {
+  out: 'bg-white',
+  low: 'bg-sun',
+  in: 'bg-mint'
 } as const
-
-const variant = computed(() => VARIANTS[status.value.kind])
 </script>
 
 <template>
-  <Badge :variant="variant" :class="status.kind === 'low' ? 'border-orange-500 text-orange-600' : ''">
+  <Badge class="light-surface border-transparent text-foreground" :class="TONES[status.kind]">
     {{ label }}
   </Badge>
 </template>
