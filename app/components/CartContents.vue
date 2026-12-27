@@ -11,16 +11,25 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
+import EmptyState from '@/components/EmptyState.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useCartItems } from '@/composables/useCartItems'
 import { useCartSummary } from '@/composables/useCartSummary'
+import { getCategoryToneClass } from '@/utils/categoryTone'
 import { formatPrice, formatPriceCents } from '@/utils/formatPrice'
 
 const props = withDefaults(defineProps<{
-  /** 'page' places the clear-cart button and the summary side by side on desktop; 'panel' always stacks them (used in the narrow cart sheet). */
+  /** 'page' places the lines and the summary side by side on desktop; 'panel' always stacks them (used in the narrow cart sheet). */
   layout?: 'page' | 'panel'
 }>(), { layout: 'page' })
+
+defineSlots<{
+  /** Next step of the purchase, at the end of the summary. */
+  action?: () => unknown
+}>()
+
+const isPage = computed(() => props.layout === 'page')
 
 const cart = useCartStore()
 const { lines, pending, refresh } = useCartItems()
@@ -91,106 +100,105 @@ function restoreFocusAfterDialog(event: Event) {
 
     <p v-if="pending && lines.length < cart.items.length" class="text-muted-foreground">Chargement du panier...</p>
 
-    <div v-else-if="lines.length === 0" class="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-      <ShoppingCart class="size-10" />
-      <p class="text-lg font-medium">Votre panier est vide</p>
-      <Button as-child variant="outline">
+    <EmptyState v-else-if="lines.length === 0" title="Votre panier est vide" :icon="ShoppingCart">
+      <Button as-child>
         <NuxtLink to="/produits">Voir les produits</NuxtLink>
       </Button>
-    </div>
+    </EmptyState>
 
-    <template v-else>
-      <ul class="flex flex-col gap-4">
-        <li v-for="line in lines" :key="line.productId" class="flex flex-col gap-2 rounded-lg border p-4">
-          <div
-            v-if="line.status === 'ok'"
-            class="flex flex-col gap-3"
-            :class="props.layout === 'page' ? 'sm:flex-row sm:items-center sm:justify-between' : ''"
-          >
-            <div class="flex items-center gap-4">
-              <img :src="line.product.thumbnail" :alt="line.product.title" class="size-16 rounded-md object-cover">
-              <div>
-                <NuxtLink :to="`/produits/${line.productId}`" class="font-medium hover:underline">
-                  {{ line.product.title }}
-                </NuxtLink>
-                <p class="text-sm text-muted-foreground">{{ formatPrice(line.product.price) }} / unité</p>
+    <div v-else class="grid items-start gap-6" :class="{ 'lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12': isPage }">
+      <div class="flex min-w-0 flex-col gap-3">
+        <ul class="flex flex-col">
+          <li v-for="line in lines" :key="line.productId" class="flex flex-col gap-2 border-b py-4 first:pt-0">
+            <div v-if="line.status === 'ok'" class="relative flex gap-3.5" :class="{ 'md:items-center md:gap-5': isPage }">
+              <div
+                class="grid size-24 shrink-0 place-items-center rounded-3xl p-2.5"
+                :class="[getCategoryToneClass(line.product.category), { 'md:size-30 md:rounded-[1.75rem]': isPage }]"
+              >
+                <img :src="line.product.thumbnail" :alt="line.product.title" width="100" height="100" class="size-full object-contain">
+              </div>
+
+              <div class="flex min-w-0 flex-1 flex-col gap-2" :class="{ 'md:flex-row md:flex-wrap md:items-center md:gap-x-5': isPage }">
+                <div class="min-w-0 flex-1 pr-10" :class="{ 'md:min-w-40 md:pr-0': isPage }">
+                  <NuxtLink :to="`/produits/${line.productId}`" class="font-semibold wrap-break-word hover:underline" :class="{ 'md:text-lg': isPage }">
+                    {{ line.product.title }}
+                  </NuxtLink>
+                  <p class="text-[0.9375rem] text-muted-foreground">{{ formatPrice(line.product.price) }} / unité</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1" :class="{ 'md:ml-auto': isPage }">
+                  <div class="flex items-center rounded-full bg-muted">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      :disabled="line.quantity <= 1"
+                      :aria-label="`Diminuer la quantité de ${line.product.title}`"
+                      @click="updateQuantity(line.productId, line.quantity - 1, line.product.stock)"
+                    >
+                      <Minus class="size-4.5" />
+                    </Button>
+                    <Input
+                      type="number"
+                      class="h-11 w-11 [appearance:textfield] rounded-xl px-0 text-center font-bold [&::-webkit-inner-spin-button]:appearance-none"
+                      :model-value="line.quantity"
+                      min="1"
+                      :max="line.product.stock"
+                      :aria-label="`Quantité pour ${line.product.title}`"
+                      :aria-invalid="errors.has(line.productId)"
+                      :aria-describedby="errors.has(line.productId) ? `${errorIdPrefix}-${line.productId}` : undefined"
+                      @update:model-value="(v) => typeQuantity(line.productId, v, line.product.stock)"
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      :aria-label="`Augmenter la quantité de ${line.product.title}`"
+                      @click="updateQuantity(line.productId, line.quantity + 1, line.product.stock)"
+                    >
+                      <Plus class="size-4.5" />
+                    </Button>
+                  </div>
+
+                  <p class="ml-auto font-heading text-lg font-extrabold tracking-[-0.03em]" :class="{ 'md:min-w-36 md:text-right md:text-2xl': isPage }">
+                    {{ formatPrice(line.product.price * line.quantity) }}
+                  </p>
+
+                  <Button size="icon" variant="ghost" class="absolute -top-2 -right-2" :class="{ 'md:static': isPage }" :aria-label="`Retirer ${line.product.title} du panier`" @click="remove(line.productId, line.product.title)">
+                    <Trash2 class="size-5" />
+                  </Button>
+                </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1">
-                <Button
-                  size="icon"
-                  variant="outline"
-                  :disabled="line.quantity <= 1"
-                  :aria-label="`Diminuer la quantité de ${line.product.title}`"
-                  @click="updateQuantity(line.productId, line.quantity - 1, line.product.stock)"
-                >
-                  <Minus class="size-4" />
+            <div v-else class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p class="text-muted-foreground">
+                {{ line.status === 'not-found' ? 'Ce produit n\'est plus disponible.' : 'Erreur de chargement de ce produit.' }}
+              </p>
+              <div class="flex gap-2">
+                <Button v-if="line.status === 'error'" size="sm" variant="outline" @click="refresh">
+                  <RotateCw class="size-4" />
+                  Réessayer
                 </Button>
-                <Input
-                  type="number"
-                  class="w-16 text-center"
-                  :model-value="line.quantity"
-                  min="1"
-                  :max="line.product.stock"
-                  :aria-label="`Quantité pour ${line.product.title}`"
-                  :aria-invalid="errors.has(line.productId)"
-                  :aria-describedby="errors.has(line.productId) ? `${errorIdPrefix}-${line.productId}` : undefined"
-                  @update:model-value="(v) => typeQuantity(line.productId, v, line.product.stock)"
-                />
-                <Button
-                  size="icon"
-                  variant="outline"
-                  :aria-label="`Augmenter la quantité de ${line.product.title}`"
-                  @click="updateQuantity(line.productId, line.quantity + 1, line.product.stock)"
-                >
-                  <Plus class="size-4" />
-                </Button>
+                <Button size="sm" variant="ghost" @click="remove(line.productId)">Retirer</Button>
               </div>
-
-              <p class="w-24 text-right font-medium">{{ formatPrice(line.product.price * line.quantity) }}</p>
-
-              <Button size="icon" variant="ghost" :aria-label="`Retirer ${line.product.title} du panier`" @click="remove(line.productId, line.product.title)">
-                <Trash2 class="size-4" />
-              </Button>
             </div>
-          </div>
 
-          <div v-else class="flex items-center justify-between gap-4">
-            <p class="text-sm text-muted-foreground">
-              {{ line.status === 'not-found' ? 'Ce produit n\'est plus disponible.' : 'Erreur de chargement de ce produit.' }}
-            </p>
-            <div class="flex gap-2">
-              <Button v-if="line.status === 'error'" size="sm" variant="outline" @click="refresh">
-                <RotateCw class="size-4" />
-                Réessayer
-              </Button>
-              <Button size="sm" variant="ghost" @click="remove(line.productId)">Retirer</Button>
+            <ul v-if="lineDiscounts(line.productId).length > 0" class="flex flex-wrap gap-1.5">
+              <li v-for="discount in lineDiscounts(line.productId)" :key="discount.label" class="light-surface rounded-[14px] bg-mint px-3 py-1 text-sm font-semibold">
+                {{ discount.label }} : −{{ formatPriceCents(discount.amountCents) }}
+              </li>
+            </ul>
+
+            <div role="alert">
+              <p v-if="errors.has(line.productId)" :id="`${errorIdPrefix}-${line.productId}`" class="font-semibold text-destructive">
+                {{ errors.get(line.productId) }}
+              </p>
             </div>
-          </div>
+          </li>
+        </ul>
 
-          <ul v-if="lineDiscounts(line.productId).length > 0" class="flex flex-col gap-0.5">
-            <li v-for="discount in lineDiscounts(line.productId)" :key="discount.label" class="text-xs text-green-700 dark:text-green-400">
-              {{ discount.label }} : −{{ formatPriceCents(discount.amountCents) }}
-            </li>
-          </ul>
-
-          <div role="alert">
-            <p v-if="errors.has(line.productId)" :id="`${errorIdPrefix}-${line.productId}`" class="text-sm text-destructive">
-              {{ errors.get(line.productId) }}
-            </p>
-          </div>
-        </li>
-      </ul>
-
-      <div
-        class="mt-8 flex flex-col gap-6 border-t pt-6"
-        :class="props.layout === 'page' ? 'md:flex-row md:items-start md:justify-between' : ''"
-      >
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button variant="ghost">Vider le panier</Button>
+            <Button variant="ghost" size="sm" class="self-start px-2 underline underline-offset-4">Vider le panier</Button>
           </AlertDialogTrigger>
           <AlertDialogContent @close-auto-focus="restoreFocusAfterDialog">
             <AlertDialogHeader>
@@ -205,19 +213,21 @@ function restoreFocusAfterDialog(event: Event) {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-
-        <div class="flex w-full flex-col gap-4" :class="props.layout === 'page' ? 'md:max-w-sm' : ''">
-          <form class="flex flex-col gap-1.5" @submit.prevent="applyPromoCode">
-            <label :for="promoFieldId" class="text-sm font-medium">Code promo</label>
-            <div class="flex gap-2">
-              <Input :id="promoFieldId" v-model="promoInput" placeholder="TROYES10" autocomplete="off" />
-              <Button type="submit" variant="outline">Appliquer</Button>
-            </div>
-          </form>
-
-          <CartTotals :summary="summary" />
-        </div>
       </div>
-    </template>
+
+      <div class="flex flex-col gap-5 light-surface rounded-[1.75rem] bg-petal p-5" :class="{ 'md:rounded-[2.5rem] md:p-8': isPage }">
+        <form class="flex flex-col gap-1.5" @submit.prevent="applyPromoCode">
+          <label :for="promoFieldId" class="font-semibold">Code promo</label>
+          <div class="flex gap-2">
+            <Input :id="promoFieldId" v-model="promoInput" class="min-w-0" placeholder="TROYES10" autocomplete="off" />
+            <Button type="submit" variant="outline">Appliquer</Button>
+          </div>
+        </form>
+
+        <CartTotals :summary="summary" />
+
+        <slot name="action" />
+      </div>
+    </div>
   </div>
 </template>

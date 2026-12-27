@@ -19,8 +19,8 @@ watch(() => props.step, () => heading.value?.focus(), { flush: 'post' })
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-5 md:gap-9">
     <CheckoutProgress :current="step" />
-    <h1 ref="heading" tabindex="-1" class="w-fit text-2xl font-bold">{{ getCheckoutStepLabel(step) }}</h1>
+    <h1 ref="heading" tabindex="-1" class="w-fit text-[2.375rem] leading-[0.95] md:text-[clamp(3rem,5.4vw,4.75rem)]">{{ getCheckoutStepLabel(step) }}</h1>
   </div>
 </template>

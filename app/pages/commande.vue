@@ -66,22 +66,21 @@ async function finishOrder(order: PlacedOrder) {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8">
+  <div class="mx-auto w-full max-w-[85rem] px-4 md:px-10 pt-2">
     <template v-if="!isRestored">
-      <h1 class="text-2xl font-bold">Commande</h1>
-      <p class="text-muted-foreground">Chargement de la commande...</p>
+      <h1 class="text-[2.375rem] leading-[0.95] md:text-[clamp(3rem,5.4vw,4.75rem)]">Commande</h1>
+      <p class="mt-4 text-muted-foreground">Chargement de la commande...</p>
     </template>
 
     <template v-else-if="step !== 'connexion'">
       <CheckoutStepHeader :step="step" :focus-on-mount="!isFullPageLoad" />
 
-      <div class="flex flex-col gap-6">
-        <template v-if="step === 'panier'">
-          <CartContents layout="page" />
-          <div v-if="cart.itemCount > 0" class="flex justify-end">
-            <Button @click="goTo('coordonnees')">Continuer</Button>
-          </div>
-        </template>
+      <div class="mt-5 md:mt-8">
+        <CartContents v-if="step === 'panier'" layout="page">
+          <template #action>
+            <Button size="lg" class="w-full" @click="goTo('coordonnees')">Continuer</Button>
+          </template>
+        </CartContents>
 
         <CheckoutContactForm
           v-else-if="step === 'coordonnees'"
