@@ -31,5 +31,8 @@ coverage/
 playwright-report/
 test-results/
 
+# Lighthouse CI output (the reference reports are in docs/lighthouse)
+lighthouse-reports/
+
 # Others
 personal-notes.md  

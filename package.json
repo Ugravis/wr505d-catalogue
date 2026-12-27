@@ -23,7 +23,8 @@
     "test:unit": "vitest --project unit",
     "test:nuxt": "vitest --project nuxt",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@lucide/vue": "^1.55.0",
@@ -50,8 +51,10 @@
     "@vitest/coverage-v8": "^5.0.1",
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^20.14.5",
+    "lighthouse": "^12.8.2",
     "playwright-core": "^1.63.0",
     "prettier": "^3.9.9",
+    "puppeteer-core": "^24.43.1",
     "tailwindcss": "^4.3.3",
     "vitest": "^5.0.1",
     "vue-tsc": "^3.3.11"
