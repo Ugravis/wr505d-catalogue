@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   emptyContact,
+  getCheckoutPageTitle,
   getContactErrors,
   orderSchema,
   parseCheckoutState,
@@ -23,6 +24,12 @@ describe('resolveCheckoutStep', () => {
     ['shows the confirmation with an emptied cart', 'confirmation', { ...READY, hasItems: false, hasOrder: true }, 'confirmation']
   ])('%s', (_label, requested, progress, expected) => {
     expect(resolveCheckoutStep(requested, progress)).toBe(expected)
+  })
+})
+
+describe('getCheckoutPageTitle', () => {
+  it('gives the position and the label of the step', () => {
+    expect(getCheckoutPageTitle('coordonnees')).toBe('Étape 3 sur 5 – Coordonnées · ChampaShop')
   })
 })
 

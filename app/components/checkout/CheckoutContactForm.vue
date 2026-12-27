@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getContactErrors, type CheckoutContact } from '#shared/checkout'
+import FormErrorSummary from '@/components/FormErrorSummary.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -19,6 +20,11 @@ const api = useApiFetch()
 
 const submitted = ref(false)
 const errors = computed(() => submitted.value ? getContactErrors(checkout.contact) : {})
+const summaryErrors = computed(() => FIELDS.flatMap(({ name }) => {
+  const message = errors.value[name]
+  return message ? [{ fieldId: `contact-${name}`, message }] : []
+}))
+const summary = useTemplateRef('summary')
 
 onMounted(async () => {
   const userId = auth.user?.id
@@ -33,11 +39,10 @@ onMounted(async () => {
   }
 })
 
-function submit() {
+async function submit() {
   submitted.value = true
-  const firstInvalid = FIELDS.find(field => errors.value[field.name])
-  if (firstInvalid) {
-    document.getElementById(`contact-${firstInvalid.name}`)?.focus()
+  if (summaryErrors.value.length > 0) {
+    await summary.value?.focus()
     return
   }
   emit('next')
@@ -46,10 +51,10 @@ function submit() {
 
 <template>
   <form class="flex max-w-lg flex-col gap-4" novalidate @submit.prevent="submit">
-    <p class="text-sm text-muted-foreground">Tous les champs sont obligatoires.</p>
+    <FormErrorSummary ref="summary" :errors="summaryErrors" />
 
     <div v-for="field in FIELDS" :key="field.name" class="flex flex-col gap-1.5">
-      <label :for="`contact-${field.name}`" class="text-sm font-medium">{{ field.label }}</label>
+      <label :for="`contact-${field.name}`" class="text-sm font-medium">{{ field.label }} (obligatoire)</label>
       <Input
         :id="`contact-${field.name}`"
         :model-value="checkout.contact[field.name]"
